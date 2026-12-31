@@ -8,7 +8,7 @@ it lifts off on Super Heavy, tankers fill a depot, the ship docks, takes the pro
 
 | Scene | Shows | Model |
 |---|---|---|
-| `launch.usda` | The lunar Starship lifts off on Super Heavy | flight model of the [Starship twin](https://github.com/LunCoSim/starship) |
+| `launch.usda`, `climb.usda` | The lunar Starship lifts off on Super Heavy, and climbs to orbit | flight model of the [Starship twin](https://github.com/LunCoSim/starship) |
 | `docking.usda`, `lander_docking.usda` | A tanker, then the lunar ship, docks on 32 attitude thrusters | `Docking.mo` |
 | `transfer.usda`, `filling.usda` | Liquid settles and flows; both ships are cut open | `Transfer.mo` |
 | `campaign.usda` | Time-lapse: tanker after tanker, until the depot holds enough | `Campaign.mo` |

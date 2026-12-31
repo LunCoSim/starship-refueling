@@ -7,15 +7,9 @@
 )
 
 def Xform "Orbit" (
-    prepend references = @twin://starship/sim/scenes/orbit.usda@
+    prepend references = @../climb.usda@
 )
 {
-    over "ShipFlight"
-    {
-        custom double parameters:dry_kg = 120000
-        custom double parameters:payload_kg = 5000
-        custom double parameters:propellant_start_kg = 364461
-    }
     def Scope "Verification"
     {
         def Scope "Observer" (

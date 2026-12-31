@@ -30,6 +30,9 @@ model Campaign
   output Real boiled_kg(start = 0, fixed = true);
   output Real phase "Where the present tanker is in its visit, 0 to 1";
   output Real ship_x_m, ship_y_m, ship_z_m "Where the time-lapse shows the present tanker: choreography, not flight";
+  output Real lox_m, ch4_m "Depth of the liquids in the depot, tanks as in Transfer.mo";
+  output Real fallen = 1, slosh = 0.12 "For the picture: liquid at rest, a little uneven";
+  output Real level = if ready < 0.5 and phase > 0.34 and phase < 0.70 then 1 else 0 "For the picture: 1 while a tanker is docked";
   output Real launches "Tankers, the depot and the ship itself";
 equation
   dv_mps = (1 + reserve)*(dv_leave_mps + dv_arrive_mps + dv_land_mps + dv_return_mps);
@@ -49,6 +52,8 @@ equation
   depot_percent = 100*depot_kg/need_kg;
   phase = if ready > 0.5 then 0 else day/interval_days - flights;
   launches = flights + 2;
+  lox_m = depot_kg*3.6/4.6/(1140*60.8);
+  ch4_m = depot_kg/4.6/(424*60.8);
   // A tanker comes from behind, is docked for the middle of its interval, and drops away downwards.
   ship_x_m = if ready > 0.5 then -9.9 - 400 else if phase < 0.30 then -9.9 - 60*(1 - phase/0.30)^2 else -9.9 - (if phase > 0.72 then 60*((phase - 0.72)/0.28)^2 else 0);
   ship_y_m = if phase > 0.72 then -45*((phase - 0.72)/0.28)^2 else 0;

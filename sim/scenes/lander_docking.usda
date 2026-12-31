@@ -25,7 +25,7 @@ def Xform "LanderDocking" (
     }
     def LunCoEnvironment "Environment"
     {
-        float lunco:env:exposureEv100 = 14.6
+        float lunco:env:exposureEv100 = 14.3
     }
     def DomeLight "Fill"
     {
@@ -65,7 +65,7 @@ def Xform "LanderDocking" (
             custom double parameters:semi_major_axis = 6778137.0
             custom double parameters:eccentricity = 0.0005
             custom double parameters:inclination_deg = 30.5
-            custom double parameters:raan_deg = 40.0
+            custom double parameters:raan_deg = 80.0
             custom double parameters:arg_periapsis_deg = 0.0
             custom double parameters:mean_anomaly_deg = 158.0
             custom double parameters:epoch_s = 851126400.0

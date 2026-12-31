@@ -25,7 +25,7 @@ def Xform "Filling" (
     }
     def LunCoEnvironment "Environment"
     {
-        float lunco:env:exposureEv100 = 14.6
+        float lunco:env:exposureEv100 = 14.3
     }
     def DomeLight "Fill"
     {
@@ -65,7 +65,7 @@ def Xform "Filling" (
             custom double parameters:semi_major_axis = 6778137.0
             custom double parameters:eccentricity = 0.0005
             custom double parameters:inclination_deg = 30.5
-            custom double parameters:raan_deg = 40.0
+            custom double parameters:raan_deg = 80.0
             custom double parameters:arg_periapsis_deg = 0.0
             custom double parameters:mean_anomaly_deg = 158.0
             custom double parameters:epoch_s = 851126400.0
@@ -109,7 +109,7 @@ def Xform "Filling" (
                 prepend references = @../components/depot_cut.usda@</DepotCut>
             )
             {
-                def Xform "Liquidtolox" (
+                def Xform "Liquidfromlox" (
                     prepend references = @../components/liquid_lox.usda@</LiquidLox>
                 )
                 {
@@ -134,11 +134,11 @@ def Xform "Filling" (
                         float3[] extent = [(-4.32, -9.1, -4.32), (4.32, 9.1, 4.32)]
                         double inputs:fallen.connect = </Filling/Process.outputs:fallen>
                         double inputs:slosh.connect = </Filling/Process.outputs:slosh>
-                        double inputs:depth_m.connect = </Filling/Process.outputs:to_lox_m>
+                        double inputs:depth_m.connect = </Filling/Process.outputs:from_lox_m>
                         double inputs:flow.connect = </Filling/Process.outputs:lox_level>
                     }
                 }
-                def Xform "Liquidtoch4" (
+                def Xform "Liquidfromch4" (
                     prepend references = @../components/liquid_ch4.usda@</LiquidCh4>
                 )
                 {
@@ -163,7 +163,7 @@ def Xform "Filling" (
                         float3[] extent = [(-4.32, -6.5, -4.32), (4.32, 6.5, 4.32)]
                         double inputs:fallen.connect = </Filling/Process.outputs:fallen>
                         double inputs:slosh.connect = </Filling/Process.outputs:slosh>
-                        double inputs:depth_m.connect = </Filling/Process.outputs:to_ch4_m>
+                        double inputs:depth_m.connect = </Filling/Process.outputs:from_ch4_m>
                         double inputs:flow.connect = </Filling/Process.outputs:ch4_level>
                     }
                 }
@@ -238,7 +238,7 @@ def Xform "Filling" (
             {
                 double3 xformOp:translate = (-9.9, 0.0, 0.0)
                 uniform token[] xformOpOrder = ["xformOp:translate"]
-                def Xform "Liquidfromlox" (
+                def Xform "Liquidtolox" (
                     prepend references = @../components/liquid_lox.usda@</LiquidLox>
                 )
                 {
@@ -263,11 +263,11 @@ def Xform "Filling" (
                         float3[] extent = [(-4.32, -9.1, -4.32), (4.32, 9.1, 4.32)]
                         double inputs:fallen.connect = </Filling/Process.outputs:fallen>
                         double inputs:slosh.connect = </Filling/Process.outputs:slosh>
-                        double inputs:depth_m.connect = </Filling/Process.outputs:from_lox_m>
+                        double inputs:depth_m.connect = </Filling/Process.outputs:to_lox_m>
                         double inputs:flow.connect = </Filling/Process.outputs:lox_level>
                     }
                 }
-                def Xform "Liquidfromch4" (
+                def Xform "Liquidtoch4" (
                     prepend references = @../components/liquid_ch4.usda@</LiquidCh4>
                 )
                 {
@@ -292,7 +292,7 @@ def Xform "Filling" (
                         float3[] extent = [(-4.32, -6.5, -4.32), (4.32, 6.5, 4.32)]
                         double inputs:fallen.connect = </Filling/Process.outputs:fallen>
                         double inputs:slosh.connect = </Filling/Process.outputs:slosh>
-                        double inputs:depth_m.connect = </Filling/Process.outputs:from_ch4_m>
+                        double inputs:depth_m.connect = </Filling/Process.outputs:to_ch4_m>
                         double inputs:flow.connect = </Filling/Process.outputs:ch4_level>
                     }
                 }
@@ -483,8 +483,8 @@ def Xform "Filling" (
                     prepend references = @../components/pipe_lox.usda@</PipeLox>
                 )
                 {
-                    double3 xformOp:translate = (-6.825, -18.2, 0.12)
-                    double3 xformOp:rotateXYZ = (0.0, 0.0, -90.0)
+                    double3 xformOp:translate = (-3.075, -18.2, 0.12)
+                    double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
                     uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                     over "Bounds"
                     {
@@ -499,7 +499,7 @@ def Xform "Filling" (
                     prepend references = @../components/pipe_lox.usda@</PipeLox>
                 )
                 {
-                    double3 xformOp:translate = (-5.95, -13.1, 0.12)
+                    double3 xformOp:translate = (-3.95, -13.1, 0.12)
                     double3 xformOp:rotateXYZ = (0.0, 0.0, -0.0)
                     uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                     over "Bounds"
@@ -516,7 +516,7 @@ def Xform "Filling" (
                 )
                 {
                     double3 xformOp:translate = (-4.95, -8.0, 0.12)
-                    double3 xformOp:rotateXYZ = (0.0, 0.0, -90.0)
+                    double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
                     uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                     over "Bounds"
                     {
@@ -531,7 +531,7 @@ def Xform "Filling" (
                     prepend references = @../components/pipe_lox.usda@</PipeLox>
                 )
                 {
-                    double3 xformOp:translate = (-3.95, -13.1, 0.12)
+                    double3 xformOp:translate = (-5.95, -13.1, 0.12)
                     double3 xformOp:rotateXYZ = (0.0, 0.0, -180.0)
                     uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                     over "Bounds"
@@ -547,8 +547,8 @@ def Xform "Filling" (
                     prepend references = @../components/pipe_lox.usda@</PipeLox>
                 )
                 {
-                    double3 xformOp:translate = (-3.075, -18.2, 0.12)
-                    double3 xformOp:rotateXYZ = (0.0, 0.0, -90.0)
+                    double3 xformOp:translate = (-6.825, -18.2, 0.12)
+                    double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
                     uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                     over "Bounds"
                     {
@@ -566,8 +566,8 @@ def Xform "Filling" (
                     prepend references = @../components/pipe_ch4.usda@</PipeCh4>
                 )
                 {
-                    double3 xformOp:translate = (-7.025, 0.75, 0.12)
-                    double3 xformOp:rotateXYZ = (0.0, 0.0, -90.0)
+                    double3 xformOp:translate = (-2.875, 0.75, 0.12)
+                    double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
                     uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                     over "Bounds"
                     {
@@ -582,7 +582,7 @@ def Xform "Filling" (
                     prepend references = @../components/pipe_ch4.usda@</PipeCh4>
                 )
                 {
-                    double3 xformOp:translate = (-6.35, -1.625, 0.12)
+                    double3 xformOp:translate = (-3.55, -1.625, 0.12)
                     double3 xformOp:rotateXYZ = (0.0, 0.0, -180.0)
                     uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                     over "Bounds"
@@ -599,7 +599,7 @@ def Xform "Filling" (
                 )
                 {
                     double3 xformOp:translate = (-4.95, -4.0, 0.12)
-                    double3 xformOp:rotateXYZ = (0.0, 0.0, -90.0)
+                    double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
                     uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                     over "Bounds"
                     {
@@ -614,7 +614,7 @@ def Xform "Filling" (
                     prepend references = @../components/pipe_ch4.usda@</PipeCh4>
                 )
                 {
-                    double3 xformOp:translate = (-3.55, -1.625, 0.12)
+                    double3 xformOp:translate = (-6.35, -1.625, 0.12)
                     double3 xformOp:rotateXYZ = (0.0, 0.0, -0.0)
                     uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                     over "Bounds"
@@ -630,8 +630,8 @@ def Xform "Filling" (
                     prepend references = @../components/pipe_ch4.usda@</PipeCh4>
                 )
                 {
-                    double3 xformOp:translate = (-2.875, 0.75, 0.12)
-                    double3 xformOp:rotateXYZ = (0.0, 0.0, -90.0)
+                    double3 xformOp:translate = (-7.025, 0.75, 0.12)
+                    double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
                     uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                     over "Bounds"
                     {

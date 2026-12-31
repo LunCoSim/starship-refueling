@@ -25,7 +25,7 @@ def Xform "Departure" (
     }
     def LunCoEnvironment "Environment"
     {
-        float lunco:env:exposureEv100 = 14.6
+        float lunco:env:exposureEv100 = 14.3
     }
     def DomeLight "Fill"
     {
@@ -62,6 +62,8 @@ def Xform "Departure" (
         {
             uniform token info:implementationSource = "sourceAsset"
             uniform asset info:sourceAsset = @../models/Departure.mo@
+            custom double parameters:node_deg = 80.0
+            custom double parameters:place_deg = 158.0
             double inputs:celestial_time_s.connect = </Departure/Flight.outputs:celestial_time_s>
             double outputs:orbit_time_s
             double outputs:position_x

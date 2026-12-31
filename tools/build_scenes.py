@@ -230,7 +230,7 @@ def camera(name, eye, look, focal=35.0):
     return (slide(name + "Eye", (eye[0], eye[1], eye[2]-1), prim("Xform", "At", xform((0, 0, 0)))) + slide(name + "Look", look, prim("Xform", "At", xform((0, 0, 0)))) + prim("Camera", name,
         f'uniform token lunco:cameraRole = "viewport"\nuniform token lunco:cameraPose = "aimed"\nrel lunco:cameraAim:target = <{{local}}/{name}Look/{END}/At>\nrel lunco:cameraAim:anchor = <{{local}}/{name}Eye/{END}/At>\ndouble3 lunco:cameraAim:offset = (0, 0, 1)\nuniform token lunco:cameraAim:offsetAxes = "anchor"\nuniform token lunco:cameraAim:up = "anchor"\n'
         f"float focalLength = {num(focal)}\nfloat verticalAperture = 36\nfloat horizontalAperture = 20.25\nfloat2 clippingRange = (0.3, 100000000)\n", ["LunCoCameraAPI"]))
-def orbiting(name, inside, doc, scripts, orbit=None, anomaly=158.0, more="", node=40.0, exposure=14.6, fill=900.0):
+def orbiting(name, inside, doc, scripts, orbit=None, anomaly=158.0, more="", node=80.0, exposure=14.3, fill=900.0):
     """A scene that flies round the Earth with `inside`, which stands in the travelling frame."""
     W = "/" + name; F = f"{W}/Flight"; O = f"{F}/Orbit"
     if orbit is None: orbit = program("Orbit", "lunco://models/LunCo/Orbits/SecularOrbit.mo", dict(semi_major_axis=6778137.0, eccentricity=0.0005, inclination_deg=30.5, raan_deg=node, arg_periapsis_deg=0.0, mean_anomaly_deg=anomaly, epoch_s=851126400.0), {"celestial_time_s": F + ".outputs:celestial_time_s"})
@@ -264,21 +264,31 @@ def transfer(kind="tanker", name="Transfer", **parameters):
     drops = {"fallen": T + "fallen", "slosh": T + "slosh"}
     fill = lambda part, n, seed: liquid(f"Liquid{part}{n}", LOX if n == "lox" else CH4, n, drops | {"depth_m": f"{T}{part}_{n}_m", "flow": flow(n)}, seed)
     ends = lambda s: xform((0, 0, 0))
-    inside = prim("Xform", "Depot", fill("to", "lox", 1) + fill("to", "ch4", 2) + pods(), refs="@../components/depot_cut.usda@</DepotCut>")
-    inside += prim("Xform", "Ship", xform((x, 0, 0)) + fill("from", "lox", 3) + fill("from", "ch4", 4) + pods(None, f"/{name}/Process"), refs=f"@../components/{kind}_cut.usda@</{kind.title()}Cut>")
+    gives, takes = ("from", "to") if kind == "tanker" else ("to", "from")          # the ship gives, or the depot does
+    inside = prim("Xform", "Depot", fill(takes, "lox", 1) + fill(takes, "ch4", 2) + pods(), refs="@../components/depot_cut.usda@</DepotCut>")
+    inside += prim("Xform", "Ship", xform((x, 0, 0)) + fill(gives, "lox", 3) + fill(gives, "ch4", 4) + pods(None, f"/{name}/Process"), refs=f"@../components/{kind}_cut.usda@</{kind.title()}Cut>")
     # Lines in the plane of the cut: out of the bottom of the tank that gives, through the coupling, into the other tank.
     z = 0.12; low, high = LOX[0] - 0.6, CH4[0] - 0.55
-    inside += pipe("PipeLox", [(x+2.2, low, z), (x+3.95, low, z), (x+3.95, Y(COUPLINGS[0]), z), (-3.95, Y(COUPLINGS[0]), z), (-3.95, low, z), (-2.2, low, z)], "lox", flow("lox"))
-    inside += pipe("PipeCh4", [(x+2.2, high, z), (x+3.55, high, z), (x+3.55, Y(COUPLINGS[1]), z), (-3.55, Y(COUPLINGS[1]), z), (-3.55, high, z), (-2.2, high, z)], "ch4", flow("ch4"))
+    way = lambda points: points if kind == "tanker" else points[::-1]
+    inside += pipe("PipeLox", way([(x+2.2, low, z), (x+3.95, low, z), (x+3.95, Y(COUPLINGS[0]), z), (-3.95, Y(COUPLINGS[0]), z), (-3.95, low, z), (-2.2, low, z)]), "lox", flow("lox"))
+    inside += pipe("PipeCh4", way([(x+2.2, high, z), (x+3.55, high, z), (x+3.55, Y(COUPLINGS[1]), z), (-3.55, Y(COUPLINGS[1]), z), (-3.55, high, z), (-2.2, high, z)]), "ch4", flow("ch4"))
     return orbiting(name, inside + CAMS(), "Propellant flows from one ship to the other. Both are cut open.", [("Pilot", "../scripts/travel.rhai")], more=program("Process", "Transfer", parameters))
 
 def campaign():
-    inside = standing_depot()
+    T = "/Campaign/Tankers.outputs:"
+    fill = lambda n, seed: liquid(f"Liquid{n}", LOX if n == "lox" else CH4, n, {"fallen": T + "fallen", "slosh": T + "slosh", "depth_m": f"{T}{n}_m", "flow": T + "level"}, seed)
+    inside = prim("Xform", "Depot", fill("lox", 1) + fill("ch4", 2) + pods(), refs="@../components/depot_cut.usda@</DepotCut>")
     return orbiting("Campaign", inside + ship("tanker") + CAMS(), "Time-lapse: one tanker after the other fills the depot, until it holds what the lunar Starship needs.", [("Pilot", "../scripts/travel.rhai")], more=program("Tankers", "Campaign"))
 
+def lander_in_place():
+    """The Starship twin's ship is hidden, the lunar ship stands in its place."""
+    return over("Shape", 'token visibility = "invisible"\n') + prim("Xform", "Lander", xform((0, -4, 0), (0, 90, 0)) + over("Thrusters", 'token visibility = "invisible"\n'), refs=LANDER)
+def climb():
+    """The end of the climb: the Starship twin's flight to orbit with the lunar ship's masses."""
+    return layer("Orbit", prim("Xform", "Orbit", CLIMB + over("Stack", over("Ship", over("Body", lander_in_place()))), refs="@twin://starship/sim/scenes/orbit.usda@"), "The lunar Starship's climb to orbit, from the moment the booster is caught.")
 def launch():
     """The Starship twin's launch with the lunar ship on the booster. It weighs what the other ship weighs there, 1203.4 t, so the flight is the same."""
-    body = over("Shape", 'token visibility = "invisible"\n') + prim("Xform", "Lander", xform((0, -4, 0), (0, 90, 0)) + over("Thrusters", 'token visibility = "invisible"\n'), refs=LANDER)
+    body = lander_in_place()
     cam = lambda name, at, look, focal: prim("Camera", name, f"float focalLength = {focal}\nfloat2 clippingRange = (0.5, 200000)\nfloat exposure:fStop = 11\nfloat exposure:iso = 100\nfloat exposure:responsivity = 1\nfloat exposure:time = 0.004\ndouble3 lunco:cameraLookAt = {vec(look)}\n" + xform(at), ["LunCoCameraAPI"])
     b = over("ShipFlight", "custom double parameters:dry_kg = 120000\ncustom double parameters:payload_kg = 5000\ncustom double parameters:propellant_start_kg = 1078388.1\n")
     b += over("Rig", over("Stack", over("Ship", over("Body", body)))) + cam("Low", (118, 6, 205), (0, 78, 0), 30) + cam("Face", (150, 70, 250), (0, 92, 0), 60)
@@ -293,7 +303,7 @@ def departure():
             + over("Bounds", f"double radius = {r}\ndouble height = {l}\nfloat3[] extent = [{vec((-r, -l/2, -r))}, {vec((r, l/2, r))}]\n" + xform((0, -l/2, 0)) + f"double inputs:level.connect = <{D}level>\ndouble inputs:spread = 6.0\n"), refs=EXHAUST)
     glow = prim("SphereLight", "EngineLight", f"color3f inputs:color = (1.0, 0.82, 0.62)\nfloat inputs:intensity = 0.0\nfloat inputs:radius = 1.6\nbool inputs:shadow:enable = false\nfloat lunco:light:range = 3000\ndouble inputs:light_intensity = 0\ndouble inputs:light_intensity.connect = <{D}light_lm>\n" + xform((0, -24, 0)), ["ShadowAPI", "LunCoLightAPI"])
     body = prim("Xform", "Ship", xform((0, 0, 0), (0, 0, -90)) + prim("Xform", "Shape", xform((0, 0, 0), (0, -90, 0)) + over("Thrusters", 'token visibility = "invisible"\n'), refs=LANDER) + pods() + plume + glow)
-    return orbiting("Departure", body + CAMS(), "The full lunar Starship leaves for the Moon.", [("Pilot", "../scripts/travel.rhai")], orbit=program("Orbit", "Departure", None, {"celestial_time_s": "/Departure/Flight.outputs:celestial_time_s"}))
+    return orbiting("Departure", body + CAMS(), "The full lunar Starship leaves for the Moon.", [("Pilot", "../scripts/travel.rhai")], orbit=program("Orbit", "Departure", dict(node_deg=80.0, place_deg=158.0), {"celestial_time_s": "/Departure/Flight.outputs:celestial_time_s"}))
 
 LAYERS = {"sim/components/thruster_gas.usda": lambda: shown("ThrusterGas", "volume", "thruster_gas", 5.0, 13.0, (0, -6.5, 0), "Gas of one attitude thruster in vacuum. It leaves the origin along -Y. Connect Bounds.inputs:level to how far the valve is open.", ["level"], bound_m=5.0, length_m=13.0, nozzle_m=0.16, spread=5.0),
     **{f"sim/components/liquid_{n}.usda": lambda n=n, c=c: shown(f"Liquid{n.title()}", "volume", "tank_liquid", 4.32, 18.2, (0, 0, 0), "Liquid in a tank that is cut open along its axis: the half with z < 0.", ["depth_m", "fallen", "slosh", "flow"], radius_m=4.32, height_m=18.2, color=c) for n, c in (("lox", BLUE), ("ch4", AMBER))},
@@ -302,7 +312,7 @@ LAYERS = {"sim/components/thruster_gas.usda": lambda: shown("ThrusterGas", "volu
     "sim/components/depot_cut.usda": lambda: cut("DepotCut", "Shell", "The depot cut open along its axis: the half with z < 0. Tanks, pipes and frames are drawn to be understood, not after a plan.", lambda k: probes_behind(k)),
     "sim/components/tanker_cut.usda": lambda: cut("TankerCut", "Steel", "A tanker cut open along its axis.", lambda k: (tile_side(k), back_gear(k))),
     "sim/components/lander_cut.usda": lambda: cut("LanderCut", "Shell", "The lunar Starship cut open along its axis.", back_gear),
-    "sim/scenes/launch.usda": launch, "sim/scenes/docking.usda": docking, "sim/scenes/lander_docking.usda": lambda: docking("lander", "LanderDocking"),
+    "sim/scenes/launch.usda": launch, "sim/scenes/climb.usda": climb, "sim/scenes/docking.usda": docking, "sim/scenes/lander_docking.usda": lambda: docking("lander", "LanderDocking"),
     "sim/scenes/transfer.usda": lambda: transfer(pace=40), "sim/scenes/campaign.usda": campaign, "sim/scenes/departure.usda": departure,
     "sim/scenes/filling.usda": lambda: transfer("lander", "Filling", pace=400, load_kg=1302000, from_start_kg=1305000, to_start_kg=74800)}
 def verify(scene, root, script_file, changes=""):
@@ -314,7 +324,7 @@ LAYERS |= {f"sim/scenes/tests/verify_{n}.usda": (lambda a=a: verify(*a)) for n, 
     campaign=("campaign", "Campaign", "verify_campaign"), departure=("departure", "Departure", "verify_departure", over("Flight", over("Orbit", "custom double parameters:pace = 4.0\n")))).items()}
 # The climb to orbit of the Starship twin with the lunar ship's masses: 41.9 t less ship and payload, so much more propellant.
 CLIMB = over("ShipFlight", "custom double parameters:dry_kg = 120000\ncustom double parameters:payload_kg = 5000\ncustom double parameters:propellant_start_kg = 364461\n")
-LAYERS["sim/scenes/tests/verify_orbit.usda"] = lambda: layer("Orbit", prim("Xform", "Orbit", CLIMB + prim("Scope", "Verification", script("Observer", "../../scripts/tests/verify_orbit.rhai")), refs="@twin://starship/sim/scenes/orbit.usda@"), "The lunar Starship's climb to orbit, with a script that judges it.")
+LAYERS["sim/scenes/tests/verify_orbit.usda"] = lambda: layer("Orbit", prim("Xform", "Orbit", prim("Scope", "Verification", script("Observer", "../../scripts/tests/verify_orbit.rhai")), refs="@../climb.usda@"), "The lunar Starship's climb to orbit, with a script that judges it.")
 def probes_behind(k):
     """Probes and sleeves at -x that lie behind the cut."""
     whole = Parts(); probes(whole)

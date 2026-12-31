@@ -64,7 +64,7 @@ has been published, and asks for fuller tanks or a better ship than the flight t
   the model's numbers for how far the liquid has fallen, how much it still sloshes and how far the valve is open.
 - Gas of the thrusters and engines: shape by eye, brightness from how far the valve is open.
 - Tanks, frames and lines inside the ships that are cut open.
-- The tankers' coming and going in the time-lapse. The numbers beside it are the model's.
+- The tankers' coming and going in the time-lapse. The numbers, and the liquid in the depot that is cut open, are the model's.
 - Light of the engines on the hull.
 
 ## Left out

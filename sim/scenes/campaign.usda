@@ -25,7 +25,7 @@ def Xform "Campaign" (
     }
     def LunCoEnvironment "Environment"
     {
-        float lunco:env:exposureEv100 = 14.6
+        float lunco:env:exposureEv100 = 14.3
     }
     def DomeLight "Fill"
     {
@@ -65,7 +65,7 @@ def Xform "Campaign" (
             custom double parameters:semi_major_axis = 6778137.0
             custom double parameters:eccentricity = 0.0005
             custom double parameters:inclination_deg = 30.5
-            custom double parameters:raan_deg = 40.0
+            custom double parameters:raan_deg = 80.0
             custom double parameters:arg_periapsis_deg = 0.0
             custom double parameters:mean_anomaly_deg = 158.0
             custom double parameters:epoch_s = 851126400.0
@@ -106,9 +106,67 @@ def Xform "Campaign" (
             double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
             uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
             def Xform "Depot" (
-                prepend references = @../components/depot.usda@</Depot>
+                prepend references = @../components/depot_cut.usda@</DepotCut>
             )
             {
+                def Xform "Liquidlox" (
+                    prepend references = @../components/liquid_lox.usda@</LiquidLox>
+                )
+                {
+                    double3 xformOp:translate = (0.0, -8.5, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                    over "Looks"
+                    {
+                        over "Look"
+                        {
+                            over "Shader"
+                            {
+                                float inputs:radius_m = 4.32
+                                float inputs:height_m = 18.2
+                                float inputs:seed = 1.0
+                            }
+                        }
+                    }
+                    over "Bounds"
+                    {
+                        double radius = 4.32
+                        double height = 18.2
+                        float3[] extent = [(-4.32, -9.1, -4.32), (4.32, 9.1, 4.32)]
+                        double inputs:fallen.connect = </Campaign/Tankers.outputs:fallen>
+                        double inputs:slosh.connect = </Campaign/Tankers.outputs:slosh>
+                        double inputs:depth_m.connect = </Campaign/Tankers.outputs:lox_m>
+                        double inputs:flow.connect = </Campaign/Tankers.outputs:level>
+                    }
+                }
+                def Xform "Liquidch4" (
+                    prepend references = @../components/liquid_ch4.usda@</LiquidCh4>
+                )
+                {
+                    double3 xformOp:translate = (0.0, 7.8, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                    over "Looks"
+                    {
+                        over "Look"
+                        {
+                            over "Shader"
+                            {
+                                float inputs:radius_m = 4.32
+                                float inputs:height_m = 13.0
+                                float inputs:seed = 2.0
+                            }
+                        }
+                    }
+                    over "Bounds"
+                    {
+                        double radius = 4.32
+                        double height = 13.0
+                        float3[] extent = [(-4.32, -6.5, -4.32), (4.32, 6.5, 4.32)]
+                        double inputs:fallen.connect = </Campaign/Tankers.outputs:fallen>
+                        double inputs:slosh.connect = </Campaign/Tankers.outputs:slosh>
+                        double inputs:depth_m.connect = </Campaign/Tankers.outputs:ch4_m>
+                        double inputs:flow.connect = </Campaign/Tankers.outputs:level>
+                    }
+                }
                 def Xform "PodU1" (
                     prepend references = @../components/pod_upper.usda@</Pod>
                 )
@@ -753,6 +811,11 @@ def Xform "Campaign" (
         double outputs:ship_x_m
         double outputs:ship_y_m
         double outputs:ship_z_m
+        double outputs:lox_m
+        double outputs:ch4_m
+        double outputs:fallen
+        double outputs:slosh
+        double outputs:level
         double outputs:launches
     }
     def Scope "Pilot" (
