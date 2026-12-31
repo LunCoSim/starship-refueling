@@ -2,14 +2,22 @@
 // Earth, x along the flight) and the ship that docks, or the tankers of the time-lapse. It decides nothing.
 import "slide" as slide;
 
-fn world() { for name in ["Docking", "LanderDocking", "Transfer", "Filling", "Campaign", "Departure"] { if find_path("/" + name) != () && find_path("/" + name) > 0 { return "/" + name; } } () }
+fn world() { for name in ["Docking", "LanderDocking", "Transfer", "Filling", "Campaign", "Departure", "Chase", "Coast"] { if find_path("/" + name) != () && find_path("/" + name) > 0 { return "/" + name; } } () }
 
 fn simulation_dependencies(me, ctx) {
     let w = world(); let models = [find_path(w + "/Flight/Frame")]; let moved = [find_path(w + "/Flight/Local")];
     if w == "/Docking" || w == "/LanderDocking" { models.push(find_path(w + "/Control")); moved += slide::parts(w + "/Flight/Local/Ship"); moved.push(find_path(slide::end(w + "/Flight/Local/Ship") + "/Hull")); }
     if w == "/Campaign" { models.push(find_path(w + "/Tankers")); moved += slide::parts(w + "/Flight/Local/Ship"); moved.push(find_path(slide::end(w + "/Flight/Local/Ship") + "/Hull")); }
+    if global::DOTS[w] != () { models.push(find_path(w + "/Flow")); for d in global::DOTS[w] { moved += arm(w, d[0]); } }
     #{ modelica_entities: models, entity_reads: models, entity_writes: moved, query_reads: ["ReadPorts"], required_inputs: [] }
 }
+
+// The dots of the two maps: name, angle and distance from the middle of the Earth.
+const DOTS = #{ "/Chase": [["DepotDot", "depot_rad", ()], ["TankerDot", "tanker_rad", "tanker_m"]], "/Coast": [["ShipDot", "ship_rad", "ship_m"]] };
+const MAP_ARM = 2.5e8;
+const DEPOT_M = 6778137.0;
+fn arm(w, dot) { let p = w + "/Flight/Local/Map/" + dot; [find_path(p), find_path(p + "/A"), find_path(p + "/A/B"), find_path(p + "/A/B/C")] }
+fn about_z(a) { [0.0, 0.0, sin(0.5 * a), cos(0.5 * a)] }
 
 fn values(path, names) {
     let out = #{};
@@ -39,6 +47,14 @@ fn on_tick(me, ctx) {
     if w == "/Docking" || w == "/LanderDocking" {
         let s = values(w + "/Control", ["x_m", "y_m", "z_m", "quat_x", "quat_y", "quat_z", "quat_w"]);
         if s != () && s.quat_w > 0.5 { slide::to(l + "/Ship", [s.x_m, s.y_m, s.z_m]); set_local_rotation(find_path(slide::end(l + "/Ship") + "/Hull"), [s.quat_x, s.quat_y, s.quat_z, s.quat_w]); }
+    }
+    if global::DOTS[w] != () {
+        for d in global::DOTS[w] {
+            let model = find_path(w + "/Flow"); let turn = get(model, d[1]); let far = if d[2] == () { global::DEPOT_M } else { get(model, d[2]) }; if turn == () || far == () { return; }
+            // Two arms along x, turned by t and -2t, reach 2*MAP_ARM*cos(t) from the middle; the whole stands at the angle from +y towards +x.
+            let t = acos(far / (2.0 * global::MAP_ARM)); let parts = arm(w, d[0]); let steps = [1.5707963267948966 - turn, t, -2.0 * t, t];
+            for i in 0..4 { set_local_rotation(parts[i], about_z(steps[i])); }
+        }
     }
     if w == "/Campaign" {
         let s = values(w + "/Tankers", ["ship_x_m", "ship_y_m", "ship_z_m"]);

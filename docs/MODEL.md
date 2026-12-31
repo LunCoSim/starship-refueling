@@ -5,7 +5,10 @@
 | Model | Computes |
 |---|---|
 | `Docking.mo` | A rigid ship near a depot in orbit: relative motion with the orbit's tide and turn, attitude, 32 thrusters that are open or shut, a flight computer at 60 Hz that picks them every 0.4 s, contact, latches |
-| `Transfer.mo` | Liquid falls to the bottom under a settling push of a ten-thousandth of a g, waves die down, valves open, pressure drives oxygen and methane through two lines, cooling the lines costs 1 t |
+| `LunCo.Storage.TankLiquid` | One for each tank, from LunCoSim's library: how much of the liquid floats, how much the push has brought down, how it sloshes, when it covers the outlet |
+| `Transfer.mo` | A settling push of a ten-thousandth of a g; valves open when the liquid has come down and covers both outlets; pressure drives oxygen and methane through two lines, cooling the lines costs 1 t |
+| `Chase.mo` | A tanker's way to the depot: a waiting orbit at 250 km, faster than the depot at 400 km, then half an ellipse up. The launch is timed to it |
+| `Coast.mo` | The ellipse to the Moon after the burn, with the Earth's pull only |
 | `Campaign.mo` | Rocket equation for the mission, then the depot tanker by tanker with boil-off |
 | `Departure.mo` | Three vacuum engines, falling mass, a point-mass orbit until it reaches the Moon's distance |
 | Starship twin | Liftoff to orbit. With 1078 t of propellant the lunar ship weighs what the other ship weighs there, 1203 t, so the flight is the same |
@@ -16,7 +19,10 @@
 |---|---|
 | Touch of the tanker | 0.073 m/s, 3.4 cm off centre, 0.8 degrees askew |
 | Thruster propellant for the last 24 m | 94 kg in 486 pulses |
-| 100 t from ship to ship | 9 minutes, 184 kg to settle it |
+| 100 t from ship to ship | 22 minutes of push until the valves can open, then 4 minutes of flow; 542 kg to settle it |
+| 1302 t from the depot to the lunar ship | 49 minutes, 3 of them until the valves open: a full tank has little room to fall |
+| Liftoff to the depot | 3.1 hours, two turns round the Earth |
+| Leaving the Earth to 6000 km before the Moon | 4.2 days |
 | Propellant left when the lunar ship reaches orbit | 74.8 t |
 | Propellant for the mission | 1376 t, for 9262 m/s |
 | Tankers | 14, one every 14 days |
@@ -55,13 +61,18 @@ has been published, and asks for fuller tanks or a better ship than the flight t
 - Thrusters: number, places and specific impulse (280 s). Size and shortest pulse are the Space Shuttle's.
 - Thrusters that would blow at the depot are shut within 30 m, except for short pulses that stop a roll.
 - Lines 25 cm wide, 3.0 bar against 1.5 bar. Settling push 0.001 m/s2.
+- Sloshing loses 5 % of critical damping, as with ring baffles; a tenth of the energy of the falling liquid becomes waves.
+  Both decide the 22 minutes. Without baffles it would take hours; a stronger push at the start would shorten it.
+- Tanks are plain cylinders, and every tonne can be drained.
 - Shape of the depot, its solar wings, and the docking gear of all ships.
 
 ## Only drawn
 
 - Colours: oxygen blue and methane amber, so that they can be told apart. Real liquid methane is clear.
-- Drops that float before the liquid settles, its waves, and the bright pieces that run along the lines. They follow
-  the model's numbers for how far the liquid has fallen, how much it still sloshes and how far the valve is open.
+- Where each floating drop is, and the bright pieces that run along the lines. How much liquid floats, its film, the size
+  of the drops, the pools and their waves are the model's.
+- In a time-lapse the settling thrusters blow without a pause. They would push in short pulses, 3 % of the time.
+- The curve of the tanker's climb on the map; the flight itself is the Starship twin's. The dots on the maps are far too big.
 - Gas of the thrusters and engines: shape by eye, brightness from how far the valve is open.
 - Tanks, frames and lines inside the ships that are cut open.
 - The tankers' coming and going in the time-lapse. The numbers, and the liquid in the depot that is cut open, are the model's.
@@ -69,5 +80,5 @@ has been published, and asks for fuller tanks or a better ship than the flight t
 
 ## Left out
 
-Sloshing that pushes the ships, bending, gas pressure in the tanks over time, heat, the push of thruster gas on the
-depot (its impulse is counted), rendezvous before the last 24 m, and the flights of the tankers back to Earth.
+Sloshing that pushes the ships (the liquid model gives the force, `Docking.mo` does not use it yet), bending, gas pressure in the tanks over time, heat, the push of thruster gas on the
+depot (its impulse is counted), what brings the tanker from its arrival to the last 24 m, and the flights of the tankers back to Earth.

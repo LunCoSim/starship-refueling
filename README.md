@@ -10,7 +10,8 @@ it lifts off on Super Heavy, tankers fill a depot, the ship docks, takes the pro
 |---|---|---|
 | `launch.usda`, `climb.usda` | The lunar Starship lifts off on Super Heavy, and climbs to orbit | flight model of the [Starship twin](https://github.com/LunCoSim/starship) |
 | `docking.usda`, `lander_docking.usda` | A tanker, then the lunar ship, docks on 32 attitude thrusters | `Docking.mo` |
-| `transfer.usda`, `filling.usda` | Liquid settles and flows; both ships are cut open | `Transfer.mo` |
+| `transfer.usda`, `filling.usda` | Liquid settles and flows; both ships are cut open | `Transfer.mo`, `LunCo.Storage.TankLiquid` |
+| `chase.usda`, `coast.usda` | Maps: a tanker's way from Texas to the depot, and the way to the Moon | `Chase.mo`, `Coast.mo` |
 | `campaign.usda` | Time-lapse: tanker after tanker, until the depot holds enough | `Campaign.mo` |
 | `departure.usda` | The burn to the Moon | `Departure.mo` |
 
@@ -21,6 +22,8 @@ git clone https://github.com/LunCoSim/starship-refueling && cd starship-refuelin
 luncosim twin fetch --yes --no-data   # the Starship and Lunar Starship twins, without their terrain
 luncosim .                         # or: luncosim --scene sim/scenes/transfer.usda
 ```
+
+It needs a LunCoSim whose library has `LunCo.Storage.TankLiquid` (library 2.8.0 or newer).
 
 ## Check it
 

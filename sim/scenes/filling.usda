@@ -110,19 +110,34 @@ def Xform "Filling" (
             )
             {
                 def Xform "Liquidfromlox" (
-                    prepend references = @../components/liquid_lox.usda@</LiquidLox>
+                    prepend references = @lunco://components/propulsion/tank_liquid.usda@
                 )
                 {
                     double3 xformOp:translate = (0.0, -8.5, 0.0)
                     uniform token[] xformOpOrder = ["xformOp:translate"]
+                    over "Liquid"
+                    {
+                        custom double parameters:radius_m = 4.32
+                        custom double parameters:height_m = 18.2
+                        custom double parameters:pace = 400.0
+                        custom double parameters:lower_start = 0.0
+                        custom double parameters:stir_start_mps = 0.03
+                        custom double parameters:density = 1140.0
+                        custom double parameters:surface_tension = 0.0132
+                        double inputs:mass_kg.connect = </Filling/Process.outputs:from_lox_kg>
+                        double inputs:accel_y.connect = </Filling/Process.outputs:push_mps2>
+                    }
                     over "Looks"
                     {
-                        over "Look"
+                        over "Liquid"
                         {
                             over "Shader"
                             {
                                 float inputs:radius_m = 4.32
                                 float inputs:height_m = 18.2
+                                float inputs:cut = 1.0
+                                color3f inputs:color = (0.1, 0.36, 0.95)
+                                float inputs:light_cd_m2 = 15000.0
                                 float inputs:seed = 1.0
                             }
                         }
@@ -132,26 +147,37 @@ def Xform "Filling" (
                         double radius = 4.32
                         double height = 18.2
                         float3[] extent = [(-4.32, -9.1, -4.32), (4.32, 9.1, 4.32)]
-                        double inputs:fallen.connect = </Filling/Process.outputs:fallen>
-                        double inputs:slosh.connect = </Filling/Process.outputs:slosh>
-                        double inputs:depth_m.connect = </Filling/Process.outputs:from_lox_m>
-                        double inputs:flow.connect = </Filling/Process.outputs:lox_level>
                     }
                 }
                 def Xform "Liquidfromch4" (
-                    prepend references = @../components/liquid_ch4.usda@</LiquidCh4>
+                    prepend references = @lunco://components/propulsion/tank_liquid.usda@
                 )
                 {
                     double3 xformOp:translate = (0.0, 7.8, 0.0)
                     uniform token[] xformOpOrder = ["xformOp:translate"]
+                    over "Liquid"
+                    {
+                        custom double parameters:radius_m = 4.32
+                        custom double parameters:height_m = 13.0
+                        custom double parameters:pace = 400.0
+                        custom double parameters:lower_start = 0.0
+                        custom double parameters:stir_start_mps = 0.03
+                        custom double parameters:density = 424.0
+                        custom double parameters:surface_tension = 0.0137
+                        double inputs:mass_kg.connect = </Filling/Process.outputs:from_ch4_kg>
+                        double inputs:accel_y.connect = </Filling/Process.outputs:push_mps2>
+                    }
                     over "Looks"
                     {
-                        over "Look"
+                        over "Liquid"
                         {
                             over "Shader"
                             {
                                 float inputs:radius_m = 4.32
                                 float inputs:height_m = 13.0
+                                float inputs:cut = 1.0
+                                color3f inputs:color = (0.95, 0.42, 0.08)
+                                float inputs:light_cd_m2 = 15000.0
                                 float inputs:seed = 2.0
                             }
                         }
@@ -161,139 +187,6 @@ def Xform "Filling" (
                         double radius = 4.32
                         double height = 13.0
                         float3[] extent = [(-4.32, -6.5, -4.32), (4.32, 6.5, 4.32)]
-                        double inputs:fallen.connect = </Filling/Process.outputs:fallen>
-                        double inputs:slosh.connect = </Filling/Process.outputs:slosh>
-                        double inputs:depth_m.connect = </Filling/Process.outputs:from_ch4_m>
-                        double inputs:flow.connect = </Filling/Process.outputs:ch4_level>
-                    }
-                }
-                def Xform "PodU1" (
-                    prepend references = @../components/pod_upper.usda@</Pod>
-                )
-                {
-                    double3 xformOp:translate = (3.16784, 14.0, 3.16784)
-                    double3 xformOp:rotateXYZ = (0.0, -45.0, 0.0)
-                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
-                }
-                def Xform "PodU2" (
-                    prepend references = @../components/pod_upper.usda@</Pod>
-                )
-                {
-                    double3 xformOp:translate = (-3.16784, 14.0, 3.16784)
-                    double3 xformOp:rotateXYZ = (0.0, -135.0, 0.0)
-                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
-                }
-                def Xform "PodU3" (
-                    prepend references = @../components/pod_upper.usda@</Pod>
-                )
-                {
-                    double3 xformOp:translate = (-3.16784, 14.0, -3.16784)
-                    double3 xformOp:rotateXYZ = (0.0, -225.0, 0.0)
-                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
-                }
-                def Xform "PodU4" (
-                    prepend references = @../components/pod_upper.usda@</Pod>
-                )
-                {
-                    double3 xformOp:translate = (3.16784, 14.0, -3.16784)
-                    double3 xformOp:rotateXYZ = (0.0, -315.0, 0.0)
-                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
-                }
-                def Xform "PodL1" (
-                    prepend references = @../components/pod_lower.usda@</Pod>
-                )
-                {
-                    double3 xformOp:translate = (3.16784, -15.0, 3.16784)
-                    double3 xformOp:rotateXYZ = (0.0, -45.0, 0.0)
-                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
-                }
-                def Xform "PodL2" (
-                    prepend references = @../components/pod_lower.usda@</Pod>
-                )
-                {
-                    double3 xformOp:translate = (-3.16784, -15.0, 3.16784)
-                    double3 xformOp:rotateXYZ = (0.0, -135.0, 0.0)
-                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
-                }
-                def Xform "PodL3" (
-                    prepend references = @../components/pod_lower.usda@</Pod>
-                )
-                {
-                    double3 xformOp:translate = (-3.16784, -15.0, -3.16784)
-                    double3 xformOp:rotateXYZ = (0.0, -225.0, 0.0)
-                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
-                }
-                def Xform "PodL4" (
-                    prepend references = @../components/pod_lower.usda@</Pod>
-                )
-                {
-                    double3 xformOp:translate = (3.16784, -15.0, -3.16784)
-                    double3 xformOp:rotateXYZ = (0.0, -315.0, 0.0)
-                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
-                }
-            }
-            def Xform "Ship" (
-                prepend references = @../components/lander_cut.usda@</LanderCut>
-            )
-            {
-                double3 xformOp:translate = (-9.9, 0.0, 0.0)
-                uniform token[] xformOpOrder = ["xformOp:translate"]
-                def Xform "Liquidtolox" (
-                    prepend references = @../components/liquid_lox.usda@</LiquidLox>
-                )
-                {
-                    double3 xformOp:translate = (0.0, -8.5, 0.0)
-                    uniform token[] xformOpOrder = ["xformOp:translate"]
-                    over "Looks"
-                    {
-                        over "Look"
-                        {
-                            over "Shader"
-                            {
-                                float inputs:radius_m = 4.32
-                                float inputs:height_m = 18.2
-                                float inputs:seed = 3.0
-                            }
-                        }
-                    }
-                    over "Bounds"
-                    {
-                        double radius = 4.32
-                        double height = 18.2
-                        float3[] extent = [(-4.32, -9.1, -4.32), (4.32, 9.1, 4.32)]
-                        double inputs:fallen.connect = </Filling/Process.outputs:fallen>
-                        double inputs:slosh.connect = </Filling/Process.outputs:slosh>
-                        double inputs:depth_m.connect = </Filling/Process.outputs:to_lox_m>
-                        double inputs:flow.connect = </Filling/Process.outputs:lox_level>
-                    }
-                }
-                def Xform "Liquidtoch4" (
-                    prepend references = @../components/liquid_ch4.usda@</LiquidCh4>
-                )
-                {
-                    double3 xformOp:translate = (0.0, 7.8, 0.0)
-                    uniform token[] xformOpOrder = ["xformOp:translate"]
-                    over "Looks"
-                    {
-                        over "Look"
-                        {
-                            over "Shader"
-                            {
-                                float inputs:radius_m = 4.32
-                                float inputs:height_m = 13.0
-                                float inputs:seed = 4.0
-                            }
-                        }
-                    }
-                    over "Bounds"
-                    {
-                        double radius = 4.32
-                        double height = 13.0
-                        float3[] extent = [(-4.32, -6.5, -4.32), (4.32, 6.5, 4.32)]
-                        double inputs:fallen.connect = </Filling/Process.outputs:fallen>
-                        double inputs:slosh.connect = </Filling/Process.outputs:slosh>
-                        double inputs:depth_m.connect = </Filling/Process.outputs:to_ch4_m>
-                        double inputs:flow.connect = </Filling/Process.outputs:ch4_level>
                     }
                 }
                 def Xform "PodU1" (
@@ -351,6 +244,8 @@ def Xform "Filling" (
                                     float inputs:bound_m = 5.0
                                     float inputs:length_m = 16.0
                                     float inputs:seed = 74.0
+                                    float inputs:sunlit = 1.3
+                                    float inputs:glow_cd_m2 = 200000.0
                                 }
                             }
                         }
@@ -361,7 +256,7 @@ def Xform "Filling" (
                             float3[] extent = [(-5.0, -8.0, -5.0), (5.0, 8.0, 5.0)]
                             double3 xformOp:translate = (0.0, -8.0, 0.0)
                             uniform token[] xformOpOrder = ["xformOp:translate"]
-                            double inputs:level.connect = </Filling/Process.outputs:jet_level>
+                            double inputs:level.connect = </Filling/Process.outputs:jet_gas>
                         }
                     }
                 }
@@ -388,6 +283,8 @@ def Xform "Filling" (
                                     float inputs:bound_m = 5.0
                                     float inputs:length_m = 16.0
                                     float inputs:seed = 88.8
+                                    float inputs:sunlit = 1.3
+                                    float inputs:glow_cd_m2 = 200000.0
                                 }
                             }
                         }
@@ -398,7 +295,7 @@ def Xform "Filling" (
                             float3[] extent = [(-5.0, -8.0, -5.0), (5.0, 8.0, 5.0)]
                             double3 xformOp:translate = (0.0, -8.0, 0.0)
                             uniform token[] xformOpOrder = ["xformOp:translate"]
-                            double inputs:level.connect = </Filling/Process.outputs:jet_level>
+                            double inputs:level.connect = </Filling/Process.outputs:jet_gas>
                         }
                     }
                 }
@@ -425,6 +322,8 @@ def Xform "Filling" (
                                     float inputs:bound_m = 5.0
                                     float inputs:length_m = 16.0
                                     float inputs:seed = 103.6
+                                    float inputs:sunlit = 1.3
+                                    float inputs:glow_cd_m2 = 200000.0
                                 }
                             }
                         }
@@ -435,7 +334,7 @@ def Xform "Filling" (
                             float3[] extent = [(-5.0, -8.0, -5.0), (5.0, 8.0, 5.0)]
                             double3 xformOp:translate = (0.0, -8.0, 0.0)
                             uniform token[] xformOpOrder = ["xformOp:translate"]
-                            double inputs:level.connect = </Filling/Process.outputs:jet_level>
+                            double inputs:level.connect = </Filling/Process.outputs:jet_gas>
                         }
                     }
                 }
@@ -462,6 +361,8 @@ def Xform "Filling" (
                                     float inputs:bound_m = 5.0
                                     float inputs:length_m = 16.0
                                     float inputs:seed = 118.4
+                                    float inputs:sunlit = 1.3
+                                    float inputs:glow_cd_m2 = 200000.0
                                 }
                             }
                         }
@@ -472,7 +373,282 @@ def Xform "Filling" (
                             float3[] extent = [(-5.0, -8.0, -5.0), (5.0, 8.0, 5.0)]
                             double3 xformOp:translate = (0.0, -8.0, 0.0)
                             uniform token[] xformOpOrder = ["xformOp:translate"]
-                            double inputs:level.connect = </Filling/Process.outputs:jet_level>
+                            double inputs:level.connect = </Filling/Process.outputs:jet_gas>
+                        }
+                    }
+                }
+            }
+            def Xform "Ship" (
+                prepend references = @../components/lander_cut.usda@</LanderCut>
+            )
+            {
+                double3 xformOp:translate = (-9.9, 0.0, 0.0)
+                uniform token[] xformOpOrder = ["xformOp:translate"]
+                def Xform "Liquidtolox" (
+                    prepend references = @lunco://components/propulsion/tank_liquid.usda@
+                )
+                {
+                    double3 xformOp:translate = (0.0, -8.5, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                    over "Liquid"
+                    {
+                        custom double parameters:radius_m = 4.32
+                        custom double parameters:height_m = 18.2
+                        custom double parameters:pace = 400.0
+                        custom double parameters:lower_start = 0.0
+                        custom double parameters:stir_start_mps = 0.03
+                        custom double parameters:density = 1140.0
+                        custom double parameters:surface_tension = 0.0132
+                        double inputs:mass_kg.connect = </Filling/Process.outputs:to_lox_kg>
+                        double inputs:accel_y.connect = </Filling/Process.outputs:push_mps2>
+                    }
+                    over "Looks"
+                    {
+                        over "Liquid"
+                        {
+                            over "Shader"
+                            {
+                                float inputs:radius_m = 4.32
+                                float inputs:height_m = 18.2
+                                float inputs:cut = 1.0
+                                color3f inputs:color = (0.1, 0.36, 0.95)
+                                float inputs:light_cd_m2 = 15000.0
+                                float inputs:seed = 3.0
+                            }
+                        }
+                    }
+                    over "Bounds"
+                    {
+                        double radius = 4.32
+                        double height = 18.2
+                        float3[] extent = [(-4.32, -9.1, -4.32), (4.32, 9.1, 4.32)]
+                    }
+                }
+                def Xform "Liquidtoch4" (
+                    prepend references = @lunco://components/propulsion/tank_liquid.usda@
+                )
+                {
+                    double3 xformOp:translate = (0.0, 7.8, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                    over "Liquid"
+                    {
+                        custom double parameters:radius_m = 4.32
+                        custom double parameters:height_m = 13.0
+                        custom double parameters:pace = 400.0
+                        custom double parameters:lower_start = 0.0
+                        custom double parameters:stir_start_mps = 0.03
+                        custom double parameters:density = 424.0
+                        custom double parameters:surface_tension = 0.0137
+                        double inputs:mass_kg.connect = </Filling/Process.outputs:to_ch4_kg>
+                        double inputs:accel_y.connect = </Filling/Process.outputs:push_mps2>
+                    }
+                    over "Looks"
+                    {
+                        over "Liquid"
+                        {
+                            over "Shader"
+                            {
+                                float inputs:radius_m = 4.32
+                                float inputs:height_m = 13.0
+                                float inputs:cut = 1.0
+                                color3f inputs:color = (0.95, 0.42, 0.08)
+                                float inputs:light_cd_m2 = 15000.0
+                                float inputs:seed = 4.0
+                            }
+                        }
+                    }
+                    over "Bounds"
+                    {
+                        double radius = 4.32
+                        double height = 13.0
+                        float3[] extent = [(-4.32, -6.5, -4.32), (4.32, 6.5, 4.32)]
+                    }
+                }
+                def Xform "PodU1" (
+                    prepend references = @../components/pod_upper.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (3.16784, 14.0, 3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -45.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+                def Xform "PodU2" (
+                    prepend references = @../components/pod_upper.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (-3.16784, 14.0, 3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -135.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+                def Xform "PodU3" (
+                    prepend references = @../components/pod_upper.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (-3.16784, 14.0, -3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -225.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+                def Xform "PodU4" (
+                    prepend references = @../components/pod_upper.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (3.16784, 14.0, -3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -315.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+                def Xform "PodL1" (
+                    prepend references = @../components/pod_lower.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (3.16784, -15.0, 3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -45.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    def Xform "Gas20" (
+                        prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                    )
+                    {
+                        double3 xformOp:translate = (0.17, -0.69, 0.0)
+                        double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                        over "Looks"
+                        {
+                            over "Look"
+                            {
+                                over "Shader"
+                                {
+                                    float inputs:bound_m = 5.0
+                                    float inputs:length_m = 16.0
+                                    float inputs:seed = 74.0
+                                    float inputs:sunlit = 1.3
+                                    float inputs:glow_cd_m2 = 200000.0
+                                }
+                            }
+                        }
+                        over "Bounds"
+                        {
+                            double radius = 5.0
+                            double height = 16.0
+                            float3[] extent = [(-5.0, -8.0, -5.0), (5.0, 8.0, 5.0)]
+                            double3 xformOp:translate = (0.0, -8.0, 0.0)
+                            uniform token[] xformOpOrder = ["xformOp:translate"]
+                            double inputs:level.connect = </Filling/Process.outputs:jet_gas>
+                        }
+                    }
+                }
+                def Xform "PodL2" (
+                    prepend references = @../components/pod_lower.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (-3.16784, -15.0, 3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -135.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    def Xform "Gas24" (
+                        prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                    )
+                    {
+                        double3 xformOp:translate = (0.17, -0.69, 0.0)
+                        double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                        over "Looks"
+                        {
+                            over "Look"
+                            {
+                                over "Shader"
+                                {
+                                    float inputs:bound_m = 5.0
+                                    float inputs:length_m = 16.0
+                                    float inputs:seed = 88.8
+                                    float inputs:sunlit = 1.3
+                                    float inputs:glow_cd_m2 = 200000.0
+                                }
+                            }
+                        }
+                        over "Bounds"
+                        {
+                            double radius = 5.0
+                            double height = 16.0
+                            float3[] extent = [(-5.0, -8.0, -5.0), (5.0, 8.0, 5.0)]
+                            double3 xformOp:translate = (0.0, -8.0, 0.0)
+                            uniform token[] xformOpOrder = ["xformOp:translate"]
+                            double inputs:level.connect = </Filling/Process.outputs:jet_gas>
+                        }
+                    }
+                }
+                def Xform "PodL3" (
+                    prepend references = @../components/pod_lower.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (-3.16784, -15.0, -3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -225.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    def Xform "Gas28" (
+                        prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                    )
+                    {
+                        double3 xformOp:translate = (0.17, -0.69, 0.0)
+                        double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                        over "Looks"
+                        {
+                            over "Look"
+                            {
+                                over "Shader"
+                                {
+                                    float inputs:bound_m = 5.0
+                                    float inputs:length_m = 16.0
+                                    float inputs:seed = 103.6
+                                    float inputs:sunlit = 1.3
+                                    float inputs:glow_cd_m2 = 200000.0
+                                }
+                            }
+                        }
+                        over "Bounds"
+                        {
+                            double radius = 5.0
+                            double height = 16.0
+                            float3[] extent = [(-5.0, -8.0, -5.0), (5.0, 8.0, 5.0)]
+                            double3 xformOp:translate = (0.0, -8.0, 0.0)
+                            uniform token[] xformOpOrder = ["xformOp:translate"]
+                            double inputs:level.connect = </Filling/Process.outputs:jet_gas>
+                        }
+                    }
+                }
+                def Xform "PodL4" (
+                    prepend references = @../components/pod_lower.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (3.16784, -15.0, -3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -315.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    def Xform "Gas32" (
+                        prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                    )
+                    {
+                        double3 xformOp:translate = (0.17, -0.69, 0.0)
+                        double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                        over "Looks"
+                        {
+                            over "Look"
+                            {
+                                over "Shader"
+                                {
+                                    float inputs:bound_m = 5.0
+                                    float inputs:length_m = 16.0
+                                    float inputs:seed = 118.4
+                                    float inputs:sunlit = 1.3
+                                    float inputs:glow_cd_m2 = 200000.0
+                                }
+                            }
+                        }
+                        over "Bounds"
+                        {
+                            double radius = 5.0
+                            double height = 16.0
+                            float3[] extent = [(-5.0, -8.0, -5.0), (5.0, 8.0, 5.0)]
+                            double3 xformOp:translate = (0.0, -8.0, 0.0)
+                            uniform token[] xformOpOrder = ["xformOp:translate"]
+                            double inputs:level.connect = </Filling/Process.outputs:jet_gas>
                         }
                     }
                 }
@@ -1075,12 +1251,15 @@ def Xform "Filling" (
         custom double parameters:load_kg = 1302000.0
         custom double parameters:from_start_kg = 1305000.0
         custom double parameters:to_start_kg = 74800.0
+        double inputs:covered_lox.connect = </Filling/Flight/Local/Depot/Liquidfromlox/Liquid.outputs:covered>
+        double inputs:covered_ch4.connect = </Filling/Flight/Local/Depot/Liquidfromch4/Liquid.outputs:covered>
         double outputs:clock_s
         double outputs:given_lox_kg
         double outputs:given_ch4_kg
         double outputs:settling_kg
-        double outputs:fallen
-        double outputs:slosh
+        double outputs:push_mps2
+        double outputs:push_micro_g
+        double outputs:opening
         double outputs:from_lox_kg
         double outputs:from_ch4_kg
         double outputs:to_lox_kg
@@ -1101,6 +1280,7 @@ def Xform "Filling" (
         double outputs:settle_n
         double outputs:bond
         double outputs:jet_level
+        double outputs:jet_gas
         double outputs:lox_level
         double outputs:ch4_level
         double outputs:lox_shift_m

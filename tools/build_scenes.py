@@ -18,7 +18,7 @@ LUNAR = Path(os.environ.get("LUNAR_STARSHIP", HOME.parent / "lunar-starship"))
 sys.path.insert(0, str(LUNAR / "tools"))
 import usd                                                                     # noqa: E402
 usd.ROOT = HOME
-from usd import Mesh, Sim, emissive, indent, layer, looks, num, prim, surface, vec, xform          # noqa: E402
+from usd import Mesh, Sim, bind, emissive, indent, layer, looks, num, prim, surface, vec, xform          # noqa: E402
 import models as M                                                             # noqa: E402
 from models import Parts, add, ball, bell, bent, block, corners, lerp, pol, rad, ring, shaded, tube, turned   # noqa: E402
 
@@ -78,8 +78,8 @@ def pods(jets=None, level=None):
         for i, a in enumerate(POD_AT):
             gas = ""
             for j, (at, turn) in enumerate((((0.41, 0, 0), (0, 0, 90)), ((0.17, -0.22*s, -0.69), (90, 0, 0)), ((0.17, -0.22*s, 0.69), (-90, 0, 0)), ((0.17, 0.69*s, 0), (180 if up else 0, 0, 0)))):
-                n += 1; wire = f"{jets}.outputs:jet_{n}" if jets else f"{level}.outputs:jet_level" if level and not up and j == 3 else None
-                if wire: gas += jet(f"Gas{n}", wire, at, turn, n, long=16.0 if j == 3 else 13.0)
+                n += 1; wire = f"{jets}.outputs:jet_{n}" if jets else f"{level}.outputs:jet_gas" if level and not up and j == 3 else None
+                if wire: gas += jet(f"Gas{n}", wire, at, turn, n, long=16.0 if j == 3 else 13.0, **({"sunlit": 1.3, "glow_cd_m2": 200000.0} if level else {}))
             out += prim("Xform", f"Pod{'U' if up else 'L'}{i+1}", xform(pol(R-0.02, a, y), (0, -a, 0)) + gas, refs=f"@../components/pod_{'upper' if up else 'lower'}.usda@</Pod>")
     return out
 
@@ -94,8 +94,8 @@ def shown(name, kind, shader, r, h, at, doc, driven, **values):
     body += prim("Cylinder", "Bounds", 'uniform token axis = "Y"\n' + bounds(r, h, xform(at)) + ('uniform token purpose = "render"\nbool primvars:doNotCastShadows = true\n' if kind == "volume" else "") + f"rel material:binding = <{P}/Looks/Look>\n" + "".join(f"custom double inputs:{k} = 0.0\n" for k in driven), ["MaterialBindingAPI"])
     return layer(name, prim("Xform", name, body), doc)
 def values(**v): return over("Looks", over("Look", over("Shader", "".join(f"float inputs:{k} = {num(x)}\n" for k, x in v.items()))))
-def jet(name, wire, at, turn, seed, bound=5.0, long=13.0):
-    return prim("Xform", name, xform(at, turn) + values(bound_m=bound, length_m=long, seed=seed*3.7) + over("Bounds", bounds(bound, long, xform((0, -long/2, 0))) + wired({"level": wire})), refs="@../components/thruster_gas.usda@</ThrusterGas>")
+def jet(name, wire, at, turn, seed, bound=5.0, long=13.0, **more):
+    return prim("Xform", name, xform(at, turn) + values(bound_m=bound, length_m=long, seed=seed*3.7, **more) + over("Bounds", bounds(bound, long, xform((0, -long/2, 0))) + wired({"level": wire})), refs="@../components/thruster_gas.usda@</ThrusterGas>")
 
 # ---------------------------------------------------------------- the depot
 def probes(k, side=180):
@@ -183,9 +183,13 @@ def back_gear(k):
     for h in DROGUES:
         turned(k("DrogueRims", "Alloy", True), (R-0.22, B+h, -HALF), (R+OUT, B+h, -HALF), corners([(0, 0.62), (OUT+0.12, 0.62), (OUT+0.22, 0.55), (OUT+0.22, 0.47)]), 36); turned(k("DrogueCones", "Steel", True), (R-0.22, B+h, -HALF), (R+OUT, B+h, -HALF), [(0.02, 0.10), (OUT+0.22, 0.47)], 36)
 
-def liquid(name, tank, what, wires, seed):
-    (y0, h), r = tank, TANK_R - 0.06
-    return prim("Xform", name, xform((0, y0 + h/2, 0)) + values(radius_m=r, height_m=h, seed=seed) + over("Bounds", bounds(r, h) + wired(wires)), refs=f"@../components/liquid_{what}.usda@</Liquid{what.title()}>")
+def liquid(name, tank, what, mass, pace, push=None, seed=0, settled=False, stir=0.03):
+    """The core's liquid in one of our tanks. `mass` and `push` are the outputs that say how much there is and how the ship is pushed."""
+    (y0, h), r = tank, TANK_R - 0.06; here = lambda k, v: f"custom double parameters:{k} = {float(v)!r}\n"
+    kind = dict(density=1140, surface_tension=0.0132) if what == "lox" else dict(density=424, surface_tension=0.0137)
+    body = xform((0, y0 + h/2, 0)) + over("Liquid", "".join(here(k, v) for k, v in (dict(radius_m=r, height_m=h, pace=pace, lower_start=float(settled), stir_start_mps=0 if settled else stir) | kind).items()) + wired({"mass_kg": mass} | ({"accel_y": push} if push else {})))
+    look = f"float inputs:radius_m = {num(r)}\nfloat inputs:height_m = {num(h)}\nfloat inputs:cut = 1.0\ncolor3f inputs:color = {vec(BLUE if what == 'lox' else AMBER)}\nfloat inputs:light_cd_m2 = 15000.0\nfloat inputs:seed = {num(seed)}\n"
+    return prim("Xform", name, body + over("Looks", over("Liquid", over("Shader", look))) + over("Bounds", bounds(r, h)), refs="@lunco://components/propulsion/tank_liquid.usda@")
 def pipe(name, points, what, wire, r=0.17):
     """A line through points in the plane of the cut, along which the flow is shown."""
     body = ""
@@ -230,12 +234,12 @@ def camera(name, eye, look, focal=35.0):
     return (slide(name + "Eye", (eye[0], eye[1], eye[2]-1), prim("Xform", "At", xform((0, 0, 0)))) + slide(name + "Look", look, prim("Xform", "At", xform((0, 0, 0)))) + prim("Camera", name,
         f'uniform token lunco:cameraRole = "viewport"\nuniform token lunco:cameraPose = "aimed"\nrel lunco:cameraAim:target = <{{local}}/{name}Look/{END}/At>\nrel lunco:cameraAim:anchor = <{{local}}/{name}Eye/{END}/At>\ndouble3 lunco:cameraAim:offset = (0, 0, 1)\nuniform token lunco:cameraAim:offsetAxes = "anchor"\nuniform token lunco:cameraAim:up = "anchor"\n'
         f"float focalLength = {num(focal)}\nfloat verticalAperture = 36\nfloat horizontalAperture = 20.25\nfloat2 clippingRange = (0.3, 100000000)\n", ["LunCoCameraAPI"]))
-def orbiting(name, inside, doc, scripts, orbit=None, anomaly=158.0, more="", node=80.0, exposure=14.3, fill=900.0):
+def orbiting(name, inside, doc, scripts, orbit=None, anomaly=158.0, more="", node=80.0, exposure=14.3, fill=900.0, epoch=EPOCH):
     """A scene that flies round the Earth with `inside`, which stands in the travelling frame."""
     W = "/" + name; F = f"{W}/Flight"; O = f"{F}/Orbit"
-    if orbit is None: orbit = program("Orbit", "lunco://models/LunCo/Orbits/SecularOrbit.mo", dict(semi_major_axis=6778137.0, eccentricity=0.0005, inclination_deg=30.5, raan_deg=node, arg_periapsis_deg=0.0, mean_anomaly_deg=anomaly, epoch_s=851126400.0), {"celestial_time_s": F + ".outputs:celestial_time_s"})
+    if orbit is None: orbit = program("Orbit", "lunco://models/LunCo/Orbits/SecularOrbit.mo", dict(semi_major_axis=6778137.0, eccentricity=0.0005, inclination_deg=30.5, raan_deg=node, arg_periapsis_deg=0.0, mean_anomaly_deg=anomaly, epoch_s=(epoch - 2451545.0)*86400), {"celestial_time_s": F + ".outputs:celestial_time_s"})
     state = {f"{k}_{a}": f"{O}.outputs:{k}_{a}" for k in ("position", "velocity") for a in "xyz"}
-    b = f"double lunco:time:epochJd = {EPOCH}\ndouble lunco:anchor:lat = 0.0\ndouble lunco:anchor:lon = 0.0\ndouble lunco:anchor:height = 400000.0\nint lunco:anchor:body = 399\n"
+    b = f"double lunco:time:epochJd = {epoch}\ndouble lunco:anchor:lat = 0.0\ndouble lunco:anchor:lon = 0.0\ndouble lunco:anchor:height = 400000.0\nint lunco:anchor:body = 399\n"
     b += prim("DistantLight", "Sun", "float inputs:shadow:distance = 400\nfloat lunco:shadow:firstCascadeFarBound = 60\n", refs="@lunco://lighting/sun.usda@</Sun>")
     b += prim("LunCoEnvironment", "Environment", f"float lunco:env:exposureEv100 = {exposure}\n") + prim("DomeLight", "Fill", f"float inputs:intensity = {num(fill)}\ncolor3f inputs:color = (0.6, 0.75, 1.0)\n")
     b += prim("Xform", "Stars", refs="@lunco://components/environment/starfield_sky.usda@</StarfieldSky>") + prim("", "SolarSystem", refs="@lunco://celestial/solar_system.usda@</SolarSystem>")
@@ -261,22 +265,22 @@ def docking(kind="tanker", name="Docking", **parameters):
 def transfer(kind="tanker", name="Transfer", **parameters):
     T = f"/{name}/Process.outputs:"; Y = lambda h: B + h; x = -LATCHED
     flow = lambda n: f"{T}{n}_level"
-    drops = {"fallen": T + "fallen", "slosh": T + "slosh"}
-    fill = lambda part, n, seed: liquid(f"Liquid{part}{n}", LOX if n == "lox" else CH4, n, drops | {"depth_m": f"{T}{part}_{n}_m", "flow": flow(n)}, seed)
+    pace = parameters.get("pace", 1)
+    fill = lambda part, n, seed: liquid(f"Liquid{part}{n}", LOX if n == "lox" else CH4, n, f"{T}{part}_{n}_kg", pace, T + "push_mps2", seed)
     ends = lambda s: xform((0, 0, 0))
     gives, takes = ("from", "to") if kind == "tanker" else ("to", "from")          # the ship gives, or the depot does
-    inside = prim("Xform", "Depot", fill(takes, "lox", 1) + fill(takes, "ch4", 2) + pods(), refs="@../components/depot_cut.usda@</DepotCut>")
+    inside = prim("Xform", "Depot", fill(takes, "lox", 1) + fill(takes, "ch4", 2) + pods(None, f"/{name}/Process"), refs="@../components/depot_cut.usda@</DepotCut>")
     inside += prim("Xform", "Ship", xform((x, 0, 0)) + fill(gives, "lox", 3) + fill(gives, "ch4", 4) + pods(None, f"/{name}/Process"), refs=f"@../components/{kind}_cut.usda@</{kind.title()}Cut>")
     # Lines in the plane of the cut: out of the bottom of the tank that gives, through the coupling, into the other tank.
     z = 0.12; low, high = LOX[0] - 0.6, CH4[0] - 0.55
     way = lambda points: points if kind == "tanker" else points[::-1]
     inside += pipe("PipeLox", way([(x+2.2, low, z), (x+3.95, low, z), (x+3.95, Y(COUPLINGS[0]), z), (-3.95, Y(COUPLINGS[0]), z), (-3.95, low, z), (-2.2, low, z)]), "lox", flow("lox"))
     inside += pipe("PipeCh4", way([(x+2.2, high, z), (x+3.55, high, z), (x+3.55, Y(COUPLINGS[1]), z), (-3.55, Y(COUPLINGS[1]), z), (-3.55, high, z), (-2.2, high, z)]), "ch4", flow("ch4"))
-    return orbiting(name, inside + CAMS(), "Propellant flows from one ship to the other. Both are cut open.", [("Pilot", "../scripts/travel.rhai")], more=program("Process", "Transfer", parameters))
+    return orbiting(name, inside + CAMS(), "Propellant flows from one ship to the other. Both are cut open.", [("Pilot", "../scripts/travel.rhai")], more=program("Process", "Transfer", parameters, {f"covered_{n}": f"/{name}/Flight/Local/{'Ship' if kind == 'tanker' else 'Depot'}/Liquidfrom{n}/Liquid.outputs:covered" for n in ("lox", "ch4")}))
 
 def campaign():
     T = "/Campaign/Tankers.outputs:"
-    fill = lambda n, seed: liquid(f"Liquid{n}", LOX if n == "lox" else CH4, n, {"fallen": T + "fallen", "slosh": T + "slosh", "depth_m": f"{T}{n}_m", "flow": T + "level"}, seed)
+    fill = lambda n, seed: liquid(f"Liquid{n}", LOX if n == "lox" else CH4, n, f"{T}{n}_kg", 0, None, seed, settled=True)      # weeks in a second: at rest
     inside = prim("Xform", "Depot", fill("lox", 1) + fill("ch4", 2) + pods(), refs="@../components/depot_cut.usda@</DepotCut>")
     return orbiting("Campaign", inside + ship("tanker") + CAMS(), "Time-lapse: one tanker after the other fills the depot, until it holds what the lunar Starship needs.", [("Pilot", "../scripts/travel.rhai")], more=program("Tankers", "Campaign"))
 
@@ -305,15 +309,79 @@ def departure():
     body = prim("Xform", "Ship", xform((0, 0, 0), (0, 0, -90)) + prim("Xform", "Shape", xform((0, 0, 0), (0, -90, 0)) + over("Thrusters", 'token visibility = "invisible"\n'), refs=LANDER) + pods() + plume + glow)
     return orbiting("Departure", body + CAMS(), "The full lunar Starship leaves for the Moon.", [("Pilot", "../scripts/travel.rhai")], orbit=program("Orbit", "Departure", dict(node_deg=80.0, place_deg=158.0), {"celestial_time_s": "/Departure/Flight.outputs:celestial_time_s"}))
 
+# ---------------------------------------------------------------- maps
+EARTH, MU, INCLINED = 6778137.0, 3.986004418e14, 30.5
+def through(ra, dec):
+    """Node and place on the orbit, degrees, of the orbit of the depot that passes over a direction."""
+    u = math.asin(math.sin(math.radians(dec))/math.sin(math.radians(INCLINED)))
+    return (ra - math.degrees(math.atan2(math.cos(math.radians(INCLINED))*math.sin(u), math.cos(u)))) % 360, math.degrees(u) % 360
+def moon(jd):
+    """Right ascension, declination (degrees, axes of the day) and distance (m) of the Moon: the largest terms of Meeus, Astronomical Algorithms, chapter 47."""
+    T = (jd - 2451545)/36525; sn = lambda x: math.sin(math.radians(x)); cs = lambda x: math.cos(math.radians(x))
+    L = 218.3164477 + 481267.88123421*T; D = 297.8501921 + 445267.1114034*T; S = 357.5291092 + 35999.0502909*T; A = 134.9633964 + 477198.8675055*T; F = 93.272095 + 483202.0175233*T
+    lon = L + 6.288774*sn(A) + 1.274027*sn(2*D-A) + 0.658314*sn(2*D) + 0.213618*sn(2*A) - 0.185116*sn(S) - 0.114332*sn(2*F) + 0.058793*sn(2*D-2*A) + 0.057066*sn(2*D-S-A) + 0.053322*sn(2*D+A) + 0.045758*sn(2*D-S) - 0.040923*sn(S-A) - 0.03472*sn(D) - 0.030383*sn(S+A)
+    lat = 5.128122*sn(F) + 0.280602*sn(A+F) + 0.277693*sn(A-F) + 0.173237*sn(2*D-F) + 0.055413*sn(2*D-A+F) + 0.046271*sn(2*D-A-F)
+    far = 385000.56 - 20905.355*cs(A) - 3699.111*cs(2*D-A) - 2955.968*cs(2*D) - 569.925*cs(2*A) + 246.158*cs(2*D-2*A) - 152.138*cs(2*D-S-A) - 170.733*cs(2*D+A) - 204.586*cs(2*D-S) - 129.62*cs(S-A) + 108.743*cs(D) + 104.755*cs(S+A)
+    e = 23.4393; x, y, z = cs(lat)*cs(lon), cs(lat)*sn(lon)*cs(e) - sn(lat)*sn(e), cs(lat)*sn(lon)*sn(e) + sn(lat)*cs(e)
+    return math.degrees(math.atan2(y, x)) % 360, math.degrees(math.asin(z)), far*1000
+def trail(name, reach, start, stop, wide, color, wires, pieces=360, faint=0.0, glow=60000.0):
+    """A path round the middle of the Earth: `reach` gives the distance at an angle, which counts from +y towards +x."""
+    mesh = Mesh(); rows = []; n = 10
+    for i in range(pieces+1):
+        a = start + (stop-start)*i/pieces; r = reach(a); w = wide(a) if callable(wide) else wide
+        rows += [((r + w*math.cos(q))*math.sin(a), (r + w*math.cos(q))*math.cos(a), w*math.sin(q)) for q in (2*math.pi*j/n for j in range(n))]
+    mesh.add(rows, [[i*n+j, i*n+(j+1) % n, (i+1)*n+(j+1) % n, (i+1)*n+j] for i in range(pieces) for j in range(n)])
+    look = f"color3f inputs:color = {vec(color)}\n" + "".join(f"float inputs:{k} = {num(v)}\n" for k, v in dict(glow_cd_m2=glow, from_rad=start, to_rad=stop, head=0, tail=0, faint=faint).items())
+    path = "{map}/" + name
+    return prim("Xform", name, prim("Scope", "Looks", prim("Material", "Look", f"token outputs:surface.connect = <{path}/Looks/Look/Shader.outputs:surface>\n" + prim("Shader", "Shader", 'uniform token info:implementationSource = "sourceAsset"\nuniform asset info:wesl:sourceAsset = @@trail.wesl@\n' + look + "token outputs:surface\n")))
+        + mesh.usd("Line", path + "/Looks/Look", True, "".join(f"custom double inputs:{k} = 0.0\n" for k in wires) + wired(wires) + "bool primvars:doNotCastShadows = true\n"))
+MAP_ARM = 2.5e8         # half of the longest distance that a dot can have; as in sim/scripts/travel.rhai
+def dot(name, size, color):
+    """A ball at an angle and a distance from the middle of the Earth: an arm that turns, with a scissor along it (see `slide`)."""
+    look = prim("Scope", "Looks", prim("Material", "Glow", f"token outputs:surface.connect = <{{map}}/{name}/A/B/C/Looks/Glow/Shader.outputs:surface>\n" + prim("Shader", "Shader", f'uniform token info:id = "UsdPreviewSurface"\ncolor3f inputs:diffuseColor = (0, 0, 0)\ncolor3f inputs:emissiveColor = {vec(tuple(45000*c for c in color))}\nfloat inputs:roughness = 1.0\ntoken outputs:surface\n')))
+    ball_ = prim("Sphere", "Ball", f"double radius = {num(size)}\nfloat3[] extent = [{vec((-size,)*3)}, {vec((size,)*3)}]\nbool primvars:doNotCastShadows = true\n" + bind(f"{{map}}/{name}/A/B/C/Looks/Glow"), ["MaterialBindingAPI"])
+    turn = lambda: xform((0, 0, 0), (0, 0, 0))
+    return prim("Xform", name, turn() + prim("Xform", "A", turn() + prim("Xform", "B", xform((MAP_ARM, 0, 0), (0, 0, 0)) + prim("Xform", "C", xform((MAP_ARM, 0, 0), (0, 0, 0)) + look + ball_))))
+def mapped(name, inside, eye, look, focal, doc, model, far=3e8, **more):
+    """A map: the middle of the Earth is the origin, y towards the launch or the start, z out of the plane of flight."""
+    at = f"/{name}/Flight/Local/Map"; near = far/3e6
+    body = inside + prim("Xform", "Swing", xform((0, 0, 0), (0, 0, 0)) + prim("Xform", "Eye", xform(eye))) + prim("Xform", "Look", xform(look)) + prim("Camera", "Main",
+        f'uniform token lunco:cameraRole = "viewport"\nuniform token lunco:cameraPose = "aimed"\nrel lunco:cameraAim:target = <{at}/Look>\nrel lunco:cameraAim:anchor = <{at}/Swing/Eye>\ndouble3 lunco:cameraAim:offset = (0, 0, 1)\nuniform token lunco:cameraAim:offsetAxes = "anchor"\nuniform token lunco:cameraAim:up = "anchor"\n'
+        f"float focalLength = {num(focal)}\nfloat verticalAperture = 36\nfloat horizontalAperture = 20.25\nfloat2 clippingRange = ({near}, {far*10})\n", ["LunCoCameraAPI"])
+    return orbiting(name, prim("Xform", "Map", xform((0, -EARTH, 0)) + body.replace("{map}", at)), doc, [("Pilot", "../scripts/travel.rhai")], more=model, **more)
+WHITE, ORANGE = (1.0, 1.0, 1.0), (1.0, 0.36, 0.06)
+def chase():
+    """Starbase, Texas: 25.997 N, 97.156 W. The plane of the depot's orbit passes over it at liftoff."""
+    m = "/Chase/Flow.outputs:"; pi = math.pi; r0, r1, r2 = 6378137.0, 6628137.0, EARTH; climb, way = 520.0, 0.235; n1 = math.sqrt(MU/r1**3); a = (r1+r2)/2; e = (r2-r1)/(r2+r1); leave = way + n1*8000
+    def rise(angle):            # the climb of Chase.mo, as distance at an angle
+        lo, hi = 0.0, 1.0
+        for _ in range(50):
+            u = (lo+hi)/2; lo, hi = (u, hi) if way*u*u*(1 + (n1*climb/way - 2)*(u - 1)) < angle else (lo, u)
+        return r0 + 250000*(1 - (1-lo)**2.2)
+    mine = {"head": m + "tanker_rad", "tail": m + "tail_rad"}
+    b = trail("DepotOrbit", lambda q: r2, 0, 2*pi, 14000, WHITE, {"head": m + "depot_rad", "tail": m + "depot_tail_rad"}, faint=0.06).replace("float inputs:to_rad = 6.28319", "float inputs:to_rad = 100.0")
+    b += trail("Climb", rise, 0, way, 20000, ORANGE, mine, 60) + trail("Waiting", lambda q: r1, way, way + 2*pi, 20000, ORANGE, mine).replace(f"float inputs:to_rad = {num(way + 2*pi)}", f"float inputs:to_rad = {num(leave)}")
+    b += trail("Up", lambda q: a*(1-e*e)/(1 + e*math.cos(q - leave)), leave, leave + pi, 20000, ORANGE, mine, 200)
+    b += dot("DepotDot", 95000, WHITE) + dot("TankerDot", 80000, ORANGE)
+    epoch = EPOCH + 0.40; sidereal = (280.46061837 + 360.98564736629*(epoch - 2451545.0)) % 360; node, place = through(sidereal - 97.156, 25.997)
+    return mapped("Chase", b, (0, 1.95e7, 1.25e7), (0, 0.9e6, 0), 31, "Map: a tanker leaves Texas, waits in a low orbit and climbs to the depot.", program("Flow", "Chase", dict(pace=1200)), exposure=15.0, fill=300.0, node=node, anomaly=place, epoch=epoch)
+ARRIVE = 2461405.2        # 30 December 2026: the Moon is half lit
+def coast():
+    m = "/Coast/Flow.outputs:"; ra, dec, far = moon(ARRIVE); node, place = through(ra + 180, -dec); a = (EARTH+far)/2; e = (far-EARTH)/(far+EARTH)
+    eye = (1.4e7, -far - 3.2e7, -1.6e7); reach = lambda q: a*(1-e*e)/(1 + e*math.cos(q))
+    wide = lambda q: 0.0011*math.dist(eye, (reach(q)*math.sin(q), reach(q)*math.cos(q), 0))         # as wide in the picture near and far
+    b = trail("Way", reach, 0, math.pi*0.9999, wide, ORANGE, {"head": m + "ship_rad", "tail": m + "tail_rad"}, 1600, faint=0.012)
+    b += dot("ShipDot", 420000, ORANGE)
+    return mapped("Coast", b, eye, (3.0e6, -far + 4.4e7, 0), 30, "Map: the lunar Starship coasts to the Moon, which is where it stands on the day of arrival.", program("Flow", "Coast", dict(pace=52000, far_m=far)), far=6e8, node=node, anomaly=place, epoch=ARRIVE)
+
 LAYERS = {"sim/components/thruster_gas.usda": lambda: shown("ThrusterGas", "volume", "thruster_gas", 5.0, 13.0, (0, -6.5, 0), "Gas of one attitude thruster in vacuum. It leaves the origin along -Y. Connect Bounds.inputs:level to how far the valve is open.", ["level"], bound_m=5.0, length_m=13.0, nozzle_m=0.16, spread=5.0),
-    **{f"sim/components/liquid_{n}.usda": lambda n=n, c=c: shown(f"Liquid{n.title()}", "volume", "tank_liquid", 4.32, 18.2, (0, 0, 0), "Liquid in a tank that is cut open along its axis: the half with z < 0.", ["depth_m", "fallen", "slosh", "flow"], radius_m=4.32, height_m=18.2, color=c) for n, c in (("lox", BLUE), ("ch4", AMBER))},
     **{f"sim/components/pipe_{n}.usda": lambda n=n, c=c: shown(f"Pipe{n.title()}", "surface", "flow_line", 0.17, 2.0, (0, 0, 0), "A straight piece of a propellant line, along which the flow is shown from -Y to +Y.", ["flow", "shift_m"], color=c) for n, c in (("lox", BLUE), ("ch4", AMBER))},
     "sim/components/pod_upper.usda": lambda: pod(True), "sim/components/pod_lower.usda": lambda: pod(False), "sim/components/depot.usda": depot,
     "sim/components/depot_cut.usda": lambda: cut("DepotCut", "Shell", "The depot cut open along its axis: the half with z < 0. Tanks, pipes and frames are drawn to be understood, not after a plan.", lambda k: probes_behind(k)),
     "sim/components/tanker_cut.usda": lambda: cut("TankerCut", "Steel", "A tanker cut open along its axis.", lambda k: (tile_side(k), back_gear(k))),
     "sim/components/lander_cut.usda": lambda: cut("LanderCut", "Shell", "The lunar Starship cut open along its axis.", back_gear),
     "sim/scenes/launch.usda": launch, "sim/scenes/climb.usda": climb, "sim/scenes/docking.usda": docking, "sim/scenes/lander_docking.usda": lambda: docking("lander", "LanderDocking"),
-    "sim/scenes/transfer.usda": lambda: transfer(pace=40), "sim/scenes/campaign.usda": campaign, "sim/scenes/departure.usda": departure,
+    "sim/scenes/transfer.usda": lambda: transfer(pace=55), "sim/scenes/campaign.usda": campaign, "sim/scenes/departure.usda": departure, "sim/scenes/chase.usda": chase, "sim/scenes/coast.usda": coast,
     "sim/scenes/filling.usda": lambda: transfer("lander", "Filling", pace=400, load_kg=1302000, from_start_kg=1305000, to_start_kg=74800)}
 def verify(scene, root, script_file, changes=""):
     """A verification case: the scene, a script that judges it, and changes to it."""

@@ -1,5 +1,6 @@
 model Transfer
   "Oxygen and methane flow from one docked ship to the other: a small push settles the liquid, a difference in pressure moves it"
+  // Where the liquid is, and when it covers the outlets, is LunCo.Storage.TankLiquid: one for each tank, beside this model.
   parameter Real pace = 1 "Seconds of the process in each second of the simulation";
   parameter Real load_kg = 100000 "Propellant to hand over";
   parameter Real from_start_kg = 101000 "In the tanks that give, at the start";
@@ -10,9 +11,8 @@ model Transfer
   parameter Real ch4_kgm3 = 424;
   parameter Real tank_area_m2 = 60.8 "Inside of a tank 8.8 m wide";
   // Settling
+  parameter Real wait_s = 110 "From the start until the push begins";
   parameter Real settle_mps2 = 1e-3 "Push along the hull (m/s2): a ten-thousandth of a g";
-  parameter Real fall_m = 18 "How far the liquid has to fall";
-  parameter Real calm_s = 60 "Time in which the sloshing dies down by e";
   parameter Real isp_s = 280 "Of the settling thrusters";
   parameter Real surface_tension = 0.0132 "Liquid oxygen (N/m)";
   // Line
@@ -22,12 +22,15 @@ model Transfer
   parameter Real loss_k = 6 "Loss of the line, in dynamic heads";
   parameter Real chill_kg = 1000 "Boils off to cool the lines and valves";
   parameter Real valve_s = 8 "Time in which a valve opens";
+  input Real covered_lox = 0 "1 when liquid covers the oxygen outlet of the ship that gives";
+  input Real covered_ch4 = 0 "The same for methane";
   output Real clock_s(start = 0, fixed = true) "Process time";
   output Real given_lox_kg(start = 0, fixed = true);
   output Real given_ch4_kg(start = 0, fixed = true);
   output Real settling_kg(start = 0, fixed = true) "Burnt to settle";
-  output Real fallen(start = 0, fixed = true) "0 the liquid floats, 1 it lies at the bottom";
-  output Real slosh(start = 1, fixed = true) "Waves on it, 1 to 0";
+  output Real push_mps2 "Acceleration of both ships along the hull, as an accelerometer reads it";
+  output Real push_micro_g "The same in millionths of a g";
+  output Real opening "0 to 1: how far the valves are open";
   output Real from_lox_kg, from_ch4_kg, to_lox_kg, to_ch4_kg;
   output Real from_lox_m, from_ch4_m, to_lox_m, to_ch4_m "Depth of the liquid";
   output Real lox_kgs, ch4_kgs, flow_kgs;
@@ -35,28 +38,29 @@ model Transfer
   output Real moved_kg, moved_t "Arrived in the other ship";
   output Real to_t, to_percent;
   output Real settle_n, bond "Thrust that settles; weight of the liquid against its surface tension";
-  output Real jet_level "Share of four axial thrusters of 3870 N";
+  output Real jet_level "Share of eight axial thrusters of 3870 N, four on each ship: they push in pulses";
+  output Real jet_gas "Their gas in the picture: the full jet while they push, as pulses run together in a time-lapse";
   output Real lox_level, ch4_level "Flow against its full value, for the picture";
   output Real lox_shift_m(start = 0, fixed = true), ch4_shift_m(start = 0, fixed = true) "How far the pattern on the lines has run, for the picture: 5 and 7 m/s of film at full flow";
   output Real done;
   output Real lost_kg "Used to cool the lines";
 protected
-  Real fall_speed(start = 0, fixed = true);
   Real valve(start = 0, fixed = true);
-  Real lox_open, ch4_open, share, push;
+  Real lox_open, ch4_open, share;
 equation
   der(clock_s) = pace;
   share = mixture/(1 + mixture);
   done = if given_lox_kg + given_ch4_kg >= load_kg + chill_kg - 5 then 1 else 0;
-  push = if done > 0.5 then 0 else settle_mps2;
-  settle_n = push*(hardware_kg + from_start_kg + to_start_kg);
-  jet_level = settle_n/(4*3870);
+  push_mps2 = if done > 0.5 or clock_s < wait_s then 0 else settle_mps2;
+  settle_n = push_mps2*(hardware_kg + from_start_kg + to_start_kg);
+  push_micro_g = push_mps2/9.80665*1e6;
+  jet_level = settle_n/(8*3870);
+  jet_gas = if push_mps2 <= 0 then 0 else 1;
   der(settling_kg) = pace*settle_n/(isp_s*9.80665);
   bond = lox_kgm3*settle_mps2*4.4^2/surface_tension;
-  der(fall_speed) = if fallen < 1 then pace*settle_mps2/fall_m else 0;
-  der(fallen) = if fallen < 1 then pace*fall_speed else 0;
-  der(slosh) = if fallen < 1 then 0 else -pace*slosh/calm_s;
-  der(valve) = if fallen >= 1 and slosh < 0.15 and valve < 1 then pace/valve_s else 0;
+  // Once open they stay open: the flow itself is not checked for gas.
+  der(valve) = if valve < 1 and (valve > 0 or covered_lox > 0.5 and covered_ch4 > 0.5) then pace/valve_s else 0;
+  opening = valve;
   // Each line shuts softly over its last tonne.
   lox_open = valve*min(1, max(0, (share*(load_kg + chill_kg) - given_lox_kg)/800));
   ch4_open = valve*min(1, max(0, ((1 - share)*(load_kg + chill_kg) - given_ch4_kg)/800));

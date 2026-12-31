@@ -110,19 +110,33 @@ def Xform "Campaign" (
             )
             {
                 def Xform "Liquidlox" (
-                    prepend references = @../components/liquid_lox.usda@</LiquidLox>
+                    prepend references = @lunco://components/propulsion/tank_liquid.usda@
                 )
                 {
                     double3 xformOp:translate = (0.0, -8.5, 0.0)
                     uniform token[] xformOpOrder = ["xformOp:translate"]
+                    over "Liquid"
+                    {
+                        custom double parameters:radius_m = 4.32
+                        custom double parameters:height_m = 18.2
+                        custom double parameters:pace = 0.0
+                        custom double parameters:lower_start = 1.0
+                        custom double parameters:stir_start_mps = 0.0
+                        custom double parameters:density = 1140.0
+                        custom double parameters:surface_tension = 0.0132
+                        double inputs:mass_kg.connect = </Campaign/Tankers.outputs:lox_kg>
+                    }
                     over "Looks"
                     {
-                        over "Look"
+                        over "Liquid"
                         {
                             over "Shader"
                             {
                                 float inputs:radius_m = 4.32
                                 float inputs:height_m = 18.2
+                                float inputs:cut = 1.0
+                                color3f inputs:color = (0.1, 0.36, 0.95)
+                                float inputs:light_cd_m2 = 15000.0
                                 float inputs:seed = 1.0
                             }
                         }
@@ -132,26 +146,36 @@ def Xform "Campaign" (
                         double radius = 4.32
                         double height = 18.2
                         float3[] extent = [(-4.32, -9.1, -4.32), (4.32, 9.1, 4.32)]
-                        double inputs:fallen.connect = </Campaign/Tankers.outputs:fallen>
-                        double inputs:slosh.connect = </Campaign/Tankers.outputs:slosh>
-                        double inputs:depth_m.connect = </Campaign/Tankers.outputs:lox_m>
-                        double inputs:flow.connect = </Campaign/Tankers.outputs:level>
                     }
                 }
                 def Xform "Liquidch4" (
-                    prepend references = @../components/liquid_ch4.usda@</LiquidCh4>
+                    prepend references = @lunco://components/propulsion/tank_liquid.usda@
                 )
                 {
                     double3 xformOp:translate = (0.0, 7.8, 0.0)
                     uniform token[] xformOpOrder = ["xformOp:translate"]
+                    over "Liquid"
+                    {
+                        custom double parameters:radius_m = 4.32
+                        custom double parameters:height_m = 13.0
+                        custom double parameters:pace = 0.0
+                        custom double parameters:lower_start = 1.0
+                        custom double parameters:stir_start_mps = 0.0
+                        custom double parameters:density = 424.0
+                        custom double parameters:surface_tension = 0.0137
+                        double inputs:mass_kg.connect = </Campaign/Tankers.outputs:ch4_kg>
+                    }
                     over "Looks"
                     {
-                        over "Look"
+                        over "Liquid"
                         {
                             over "Shader"
                             {
                                 float inputs:radius_m = 4.32
                                 float inputs:height_m = 13.0
+                                float inputs:cut = 1.0
+                                color3f inputs:color = (0.95, 0.42, 0.08)
+                                float inputs:light_cd_m2 = 15000.0
                                 float inputs:seed = 2.0
                             }
                         }
@@ -161,10 +185,6 @@ def Xform "Campaign" (
                         double radius = 4.32
                         double height = 13.0
                         float3[] extent = [(-4.32, -6.5, -4.32), (4.32, 6.5, 4.32)]
-                        double inputs:fallen.connect = </Campaign/Tankers.outputs:fallen>
-                        double inputs:slosh.connect = </Campaign/Tankers.outputs:slosh>
-                        double inputs:depth_m.connect = </Campaign/Tankers.outputs:ch4_m>
-                        double inputs:flow.connect = </Campaign/Tankers.outputs:level>
                     }
                 }
                 def Xform "PodU1" (
@@ -811,10 +831,8 @@ def Xform "Campaign" (
         double outputs:ship_x_m
         double outputs:ship_y_m
         double outputs:ship_z_m
-        double outputs:lox_m
-        double outputs:ch4_m
-        double outputs:fallen
-        double outputs:slosh
+        double outputs:lox_kg
+        double outputs:ch4_kg
         double outputs:level
         double outputs:launches
     }
