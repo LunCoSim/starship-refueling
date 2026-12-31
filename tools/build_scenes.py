@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+"""Generate the twin's USD layers and save them through LunCoSim's document API.
+
+    tools/build_scenes.py --api 4100 [--only depot,docking]    write layers with a running LunCoSim
+    tools/build_scenes.py --print docking                      show one layer's source
+
+tools/build.sh starts LunCoSim and runs this. Metres, kilograms, seconds. The shapes use the pieces and the materials of
+the Lunar Starship twin (tools/models.py there), so that the depot is made like the ship it fills.
+
+Axes of the travelling frame: x along the flight, y up from the Earth, z = x cross y. The depot stands at its origin with
+the nose up; the other ship is at -x, back to back with it.
+"""
+import argparse, json, math, os, re, sys
+from pathlib import Path
+
+HOME = Path(__file__).resolve().parent.parent
+LUNAR = Path(os.environ.get("LUNAR_STARSHIP", HOME.parent / "lunar-starship"))
+sys.path.insert(0, str(LUNAR / "tools"))
+import usd                                                                     # noqa: E402
+usd.ROOT = HOME
+from usd import Mesh, Sim, emissive, indent, layer, looks, num, prim, surface, vec, xform          # noqa: E402
+import models as M                                                             # noqa: E402
+from models import Parts, add, ball, bell, bent, block, corners, lerp, pol, rad, ring, shaded, tube, turned   # noqa: E402
+
+E, R = 0.01, 4.5
+B, TOP, SHOULDER = -21.0, 31.1, 17.5            # as the steel ship: base of the hull, tip, where the nose begins
+DROGUES, COUPLINGS, HALF, OUT = (10.0, 20.0), (13.0, 17.0), 0.95, 0.30      # as in both ship twins
+LATCHED = 9.9                                   # between the axes of two docked ships
+POD_AT, POD_UP, POD_LOW = (45, 135, 225, 315), 14.0, -15.0      # as in sim/models/Docking.mo
+LOX = (-17.6, 18.2)                             # lower end and height of the oxygen tank
+CH4 = (1.3, 13.0)                               # and of the methane tank
+TANK_R = 4.38
+STEEL = "@twin://starship/sim/components/ship.usda@</Ship>"
+LANDER = "@twin://lunar-starship/sim/components/ship_stowed.usda@</Ship>"
+BLUE, AMBER = (0.10, 0.36, 0.95), (0.95, 0.42, 0.08)            # oxygen, methane: colours of this twin's pictures
+
+def nose_line(n=40):
+    """The steel ship's nose, (radius, height): a tangent ogive, closed by a ball that meets it smoothly (tools/build_scenes.py of the Starship twin)."""
+    long = TOP - SHOULDER; rho = (R*R + long*long)/(2*R); og = lambda f: math.sqrt(rho**2 - (long*f)**2) + R - rho
+    line = [(og(0.94*i/n), SHOULDER + long*0.94*i/n) for i in range(n+1)]; lean = math.atan2(long*0.94, math.sqrt(rho**2 - (long*0.94)**2)); r = line[-1][0]/math.cos(lean); y = line[-1][1]
+    return line + [(max(E, r*math.sin(a)), y - r*math.sin(lean) + r*math.cos(a)) for a in ((math.pi/2 - lean)*(1 - i/8) for i in range(1, 9))]
+NOSE = nose_line()
+def ogive(y):
+    if y <= SHOULDER: return R
+    for (r0, y0), (r1, y1) in zip(NOSE, NOSE[1:]):
+        if y <= y1: return r0 + (r1-r0)*(y-y0)/(y1-y0)
+    return E
+def curve(y0, y1, n): return NOSE if y1 > NOSE[-2][1] else [(ogive(y0+(y1-y0)*i/n), y0+(y1-y0)*i/n) for i in range(n+1)]
+def over(name, body): return prim("", name, body, over=True)
+def ours(text):
+    """The Lunar Starship twin's shaders, by its name."""
+    return text.replace("@../shaders/", "@twin://lunar-starship/sim/shaders/").replace("@@", "@../shaders/")
+
+M.MATS |= dict(
+    Shell=shaded("Shell", "hull", jet_y=200.0, base_y=B, jets=24, stain=0.30, base_color=(0.78, 0.78, 0.765)),
+    Lining=M.made("Lining", (0.30, 0.31, 0.33), 0.55, 0.45, 0.4, 0.1), Edge=M.made("Edge", (0.62, 0.63, 0.65), 0.6, 0.35, 0.3, 0.1),
+    Soot=M.made("Soot", (0.10, 0.10, 0.105), 0.2, 0.7, 0.5, 0.3), Tiles=M.made("Tiles", (0.03, 0.03, 0.034), 0.0, 0.75, 0.4, 0.2),
+    Wing=shaded("Wing", "lunco://shaders/solar_cells.wesl", cell_m=0.16, per_panel=8.0), Beacon=emissive("Beacon", (1.0, 1.0, 1.0), 30000.0))
+
+# ---------------------------------------------------------------- the attitude thrusters
+def pod(upper):
+    """Four thrusters in one fairing on the hull: x out of the hull, y to the nose, z round it. The nozzles are cut flush."""
+    k = Parts(); s = 1 if upper else -1
+    block(k("Fairing", "White"), (0.16, 0, 0), (0.46, 1.34, 1.34), 0.14); block(k("Seat", "Alloy"), (0.0, 0, 0), (0.10, 1.50, 1.50), 0.03)
+    for a, d in (((0.39, 0, 0), (1, 0, 0)), ((0.17, -0.22*s, 0.67), (0, 0, 1)), ((0.17, -0.22*s, -0.67), (0, 0, -1)), ((0.17, 0.67*s, 0), (0, s, 0))):
+        size = 1 if d[0] else 0.86; r = 0.165*size; deep = add(a, d, -0.30)
+        turned(k("Bells", "Bell", True), a, add(a, d, -1), [(0.30*t, r*(1 - 0.78*t**1.6)) for t in (i/8 for i in range(9))], 28)
+        turned(k("Throats", "Black"), add(deep, d, -0.002), add(deep, d, -1), [(0, E/4), (0, r*0.23)], 16)
+        turned(k("Rims", "Alloy", True), a, add(a, d), corners([(-0.01, r), (0.022, r), (0.022, r+0.035), (-0.01, r+0.045)]), 28)
+        turned(k("Marks", "Soot", True), a, add(a, d), [(0.003, r+0.045), (0.003, r+0.13)], 28)
+    return ours(layer("Pod", prim("Xform", "Pod", k.model("/Pod")), "Pod of four attitude thrusters: shape only. x out of the hull, y to the nose, z round it. Size after the Space Shuttle's primary thrusters; places are assumed (docs/MODEL.md)."))
+
+def pods(jets=None, level=None):
+    """Eight pods and, with `jets` the model that fires them, the gas of their 32 thrusters. `level` lets the lower axial ones blow for settling."""
+    out = ""; n = 0
+    for up, y in ((True, POD_UP), (False, POD_LOW)):
+        s = 1 if up else -1
+        for i, a in enumerate(POD_AT):
+            gas = ""
+            for j, (at, turn) in enumerate((((0.41, 0, 0), (0, 0, 90)), ((0.17, -0.22*s, -0.69), (90, 0, 0)), ((0.17, -0.22*s, 0.69), (-90, 0, 0)), ((0.17, 0.69*s, 0), (180 if up else 0, 0, 0)))):
+                n += 1; wire = f"{jets}.outputs:jet_{n}" if jets else f"{level}.outputs:jet_level" if level and not up and j == 3 else None
+                if wire: gas += jet(f"Gas{n}", wire, at, turn, n, long=16.0 if j == 3 else 13.0)
+            out += prim("Xform", f"Pod{'U' if up else 'L'}{i+1}", xform(pol(R-0.02, a, y), (0, -a, 0)) + gas, refs=f"@../components/pod_{'upper' if up else 'lower'}.usda@</Pod>")
+    return out
+
+def bounds(r, h, extra=""):
+    return f'double radius = {num(r)}\ndouble height = {num(h)}\nfloat3[] extent = [{vec((-r, -h/2, -r))}, {vec((r, h/2, r))}]\n' + extra
+def wired(wires): return "".join(f"double inputs:{k}.connect = <{v}>\n" for k, v in wires.items())
+def shown(name, kind, shader, r, h, at, doc, driven, **values):
+    """A component that one of the twin's shaders draws inside a Cylinder on Y; the scene connects `driven` on its Bounds."""
+    P = "/" + name
+    text = "".join(f"color3f inputs:{k} = {vec(v)}\n" if isinstance(v, tuple) else f"float inputs:{k} = {num(v)}\n" for k, v in values.items()) + "".join(f"float inputs:{k} = 0.0\n" for k in driven)
+    body = prim("Scope", "Looks", prim("Material", "Look", f"token outputs:{kind}.connect = <{P}/Looks/Look/Shader.outputs:{kind}>\n" + prim("Shader", "Shader", f'uniform token info:implementationSource = "sourceAsset"\nuniform asset info:wesl:sourceAsset = @../shaders/{shader}.wesl@\n{text}token outputs:{kind}\n')))
+    body += prim("Cylinder", "Bounds", 'uniform token axis = "Y"\n' + bounds(r, h, xform(at)) + ('uniform token purpose = "render"\nbool primvars:doNotCastShadows = true\n' if kind == "volume" else "") + f"rel material:binding = <{P}/Looks/Look>\n" + "".join(f"custom double inputs:{k} = 0.0\n" for k in driven), ["MaterialBindingAPI"])
+    return layer(name, prim("Xform", name, body), doc)
+def values(**v): return over("Looks", over("Look", over("Shader", "".join(f"float inputs:{k} = {num(x)}\n" for k, x in v.items()))))
+def jet(name, wire, at, turn, seed, bound=5.0, long=13.0):
+    return prim("Xform", name, xform(at, turn) + values(bound_m=bound, length_m=long, seed=seed*3.7) + over("Bounds", bounds(bound, long, xform((0, -long/2, 0))) + wired({"level": wire})), refs="@../components/thruster_gas.usda@</ThrusterGas>")
+
+# ---------------------------------------------------------------- the depot
+def probes(k, side=180):
+    """What the depot holds other ships with: four probes that enter their drogues, two couplings that meet theirs."""
+    out = pol(1, side); across = pol(1, side+90); at = lambda y, x, r: add(add((0, y, 0), across, x), out, r)
+    tip = LATCHED - R + 0.20
+    for h in DROGUES:
+        for x in (-HALF, HALF):
+            y = B + h; a, b = at(y, x, R-0.1), at(y, x, tip); l = tip - R + 0.1
+            turned(k("ProbeBases", "White", True), a, b, corners([(0, 0.60), (0.26, 0.60), (0.36, 0.50), (0.36, 0.2)]), 36)
+            turned(k("ProbeShafts", "Chrome", True), a, b, corners([(0.3, 0.155), (l-0.42, 0.155)]), 28)
+            turned(k("ProbeHeads", "Steel", True), a, b, corners([(l-0.44, 0.155), (l-0.42, 0.235), (l-0.34, 0.235), (l-0.05, 0.12), (l, 0.05), (l, E)]), 28)
+            turned(k("ProbeRings", "Safety", True), a, b, corners([(0.42, 0.157), (0.42, 0.20), (0.49, 0.20), (0.49, 0.157)]), 28)
+    for h, mat in zip(COUPLINGS, ("Steel", "Copper")):
+        y = B + h; a, b = at(y, 0, R-0.1), at(y, 0, LATCHED - R - OUT); l = LATCHED - 2*R - OUT + 0.1
+        turned(k("SleeveBases", "White", True), a, b, corners([(0, 0.56), (0.20, 0.56), (0.28, 0.48), (0.28, 0.3)]), 36)
+        turned(k("Sleeves" + mat, mat, True), a, b, corners([(0.2, 0.30), (l-0.10, 0.30), (l-0.10, 0.37), (l, 0.37), (l, 0.22)]), 36)
+        for q in (0.34, 0.42, 0.50): turned(k("Bellows", "Alloy", True), a, b, [(q-0.03, 0.30), (q, 0.345), (q+0.03, 0.30)], 36)
+def engines(k):
+    for i in range(3):
+        x, _, z = pol(1.05, 90+120*i); bell(k, (x, z), B-0.35, 0.65, 0.12, 1.55)
+        x, _, z = pol(2.85, 30+120*i); bell(k, (x, z), B-0.95, 1.18, 0.14, 2.55)
+def base(k):
+    skirt = k("BaseRing", "Coat", True)
+    for q in (((R, B), (R+0.06, B)), ((R+0.06, B), (R+0.06, B+0.35)), ((R+0.06, B+0.35), (R, B+0.45))): skirt.lathe(list(q), 96)
+    bay = k("Bay", "Dark", True); bay.lathe([(E, B+3.1), (2.2, B+2.95), (3.6, B+2.3), (R-0.10, B+1.1)], 64); bay.lathe([(R-0.10, B+1.1), (R-0.10, B)], 64); bay.lathe([(R-0.10, B), (R, B)], 96)
+    engines(k)
+def wings(k):
+    """Two solar wings on the far side, unrolled: a mast, a blanket of cells on a spreader at each end."""
+    for s in (-1, 1):
+        a = math.radians(38*s); out = (math.cos(a), 0, math.sin(a)); across = (0, 1, 0); y = 9.0
+        p = lambda r, h: (out[0]*r, y + h, out[2]*r)
+        tube(k("WingRoots", "White", True), p(R-0.2, 0), p(R+1.0, 0), 0.42, 28); tube(k("WingMasts", "Alloy", True), p(R+0.9, 0), p(R+19.4, 0), 0.10, 16)
+        for r in (R+1.6, R+19.2): tube(k("Spreaders", "White", True), p(r, -2.35), p(r, 2.35), 0.13, 18)
+        for h0, h1 in ((-2.2, -0.16), (0.16, 2.2)):
+            side = (-out[2], 0, out[0])
+            for face, mat in ((0.012, "Wing"), (-0.012, "Warm")):
+                pts = [add(p(r, h), side, face) for r, h in ((R+1.72, h0), (R+19.08, h0), (R+19.08, h1), (R+1.72, h1))]
+                k("Cells" if mat == "Wing" else "Backs", mat).add(pts, [[0, 1, 2, 3]])
+        for i in range(1, 9): r = R + 1.72 + 17.36*i/9; tube(k("Battens", "Alloy"), p(r, -2.25), p(r, 2.25), 0.028, 8)
+def depot():
+    P = "/Depot"; k = Parts(); hull = k("Hull", "Shell", True)
+    hull.lathe([(R, B), (R, SHOULDER)], 96); hull.lathe(NOSE, 96)
+    base(k); probes(k); wings(k)
+    # Bands of insulation over the tanks, raceways, antennas and lamps.
+    for y in (LOX[0], LOX[0]+LOX[1]+0.35, CH4[0]+CH4[1]+0.4): ring(k("Bands", "Grey", True), y, R, 0.30, 0.035, 96)
+    race = k("Raceways", "White")
+    for a in (82, 278):
+        for i in range(11): y0 = B + 2.6 + 32.6*i/11; race.beam(pol(R+0.05, a, y0), pol(R+0.05, a, y0+32.6/11-0.03), 0.62, 0.14)
+    for a in (110, 250, 20, 340): y = 19.4; r = ogive(y); block(k("Antennas", "Warm"), (0, 0, 0), (0.05, 0.62, 0.42), 0.02, lambda p, a=a, r=r: add(add(pol(r+0.02+p[0]-0.27*p[1], a), pol(1, a+90), p[2]), (0, 19.4+p[1], 0)))
+    M.lettering(k("Lettering", "Dark"), "LUNCO", 128, 9.2, 1.7)
+    for a in (150, 210):
+        for y in (B+7.2, B+22.8): tube(k("LampBases", "Alloy", True), pol(R-0.02, a, y), pol(R+0.16, a, y), 0.13); ball(k("Lamps", "Beacon", True), pol(R+0.18, a, y), 0.085)
+    return ours(layer("Depot", prim("Xform", "Depot", k.model(P)), "Propellant depot: shape only. A Starship without flaps and heat shield, white and insulated, with solar wings and the gear that holds other ships at -x. SpaceX has shown no final design: shape and sizes are assumed (docs/MODEL.md)."))
+
+# ---------------------------------------------------------------- the ships cut open
+def cut(name, outer, doc, more=lambda k: None, shift=0.0):
+    """The half with z < 0 of a ship, its two tanks and their pipes. `outer` is the material outside."""
+    P = "/" + name; k = Parts(); lo, hi = math.pi, 2*math.pi
+    k("Hull", outer, True).lathe([(R, B), (R, SHOULDER)], 64, lo, hi); k("Hull", outer, True).lathe(curve(SHOULDER, TOP, 40), 64, lo, hi)
+    inner = k("Inside", "Lining", True); T = R - 0.10
+    inner.lathe([(T, B+0.9), (T, LOX[0]-0.1)], 64, lo, hi); inner.lathe([(T, CH4[0]+CH4[1]+0.3), (T, SHOULDER)], 64, lo, hi); inner.lathe([(max(E, r-0.10), y) for r, y in curve(SHOULDER, TOP, 40)], 64, lo, hi)
+    # Frames and stringers of the nose, so that the empty room reads as a room.
+    for y in (16.4, 18.6, 20.8, 23.0, 25.2, 27.4): r = ogive(y) - 0.12; ring(k("Frames", "Alloy"), y, r-0.16, 0.10, 0.16, 48, lo, hi)
+    for a in range(195, 360, 15): bent(k("Stringers", "Alloy"), [pol(ogive(y)-0.14, a, y) for y in (15.0, 18.0, 21.0, 24.0, 26.5, 28.5)], 0.035, 6)
+    edge = k("CutEdge", "Edge")
+    def rim(points, w=0.10):
+        """The cut face of a wall whose outer line runs through (radius, height)."""
+        for s in (-1, 1):
+            for (r0, y0), (r1, y1) in zip(points, points[1:]): edge.add([(s*r0, y0, 0), (s*r1, y1, 0), (s*max(0, r1-w), y1, 0), (s*max(0, r0-w), y0, 0)], [[0, 1, 2, 3]])
+    rim([(R, B)] + curve(SHOULDER, TOP, 40))
+    for y0, h in (LOX, CH4):
+        dome = lambda y, up: [(TANK_R*math.cos(t), y + up*1.25*math.sin(t)) for t in (math.pi/2*i/16 for i in range(17))]
+        k("Tanks", "Lining", True).lathe([(TANK_R, y0), (TANK_R, y0+h)], 64, lo, hi)
+        for line in (dome(y0, -1), dome(y0+h, 1)): k("Tanks", "Lining", True).lathe([(max(E, r), y) for r, y in line], 64, lo, hi); rim(line, 0.09)
+        rim([(TANK_R+0.02, y0), (TANK_R+0.02, y0+h)], 0.07)
+        for q in range(1, int(h/2.2)+1): ring(k("TankFrames", "Alloy"), y0 + 2.2*q, TANK_R-0.09, 0.07, 0.09, 64, lo, hi)
+    engines(k); more(k)
+    return ours(layer(name, prim("Xform", name, (xform((0, shift, 0)) if shift else "") + k.model(P)), doc))
+def tile_side(k):
+    """The heat shield of a tanker, on the side away from the depot."""
+    k("Tiles", "Tiles", True).lathe([(R+0.05, B+0.2), (R+0.05, SHOULDER)], 32, math.pi, 1.5*math.pi); k("Tiles", "Tiles", True).lathe([(r+0.05, y) for r, y in curve(SHOULDER, TOP, 30)], 32, math.pi, 1.5*math.pi)
+def back_gear(k):
+    """Drogues and couplings on the back (+x) of a ship that is cut open: those behind the cut."""
+    for h in DROGUES:
+        turned(k("DrogueRims", "Alloy", True), (R-0.22, B+h, -HALF), (R+OUT, B+h, -HALF), corners([(0, 0.62), (OUT+0.12, 0.62), (OUT+0.22, 0.55), (OUT+0.22, 0.47)]), 36); turned(k("DrogueCones", "Steel", True), (R-0.22, B+h, -HALF), (R+OUT, B+h, -HALF), [(0.02, 0.10), (OUT+0.22, 0.47)], 36)
+
+def liquid(name, tank, what, wires, seed):
+    (y0, h), r = tank, TANK_R - 0.06
+    return prim("Xform", name, xform((0, y0 + h/2, 0)) + values(radius_m=r, height_m=h, seed=seed) + over("Bounds", bounds(r, h) + wired(wires)), refs=f"@../components/liquid_{what}.usda@</Liquid{what.title()}>")
+def pipe(name, points, what, wire, r=0.17):
+    """A line through points in the plane of the cut, along which the flow is shown."""
+    body = ""
+    for i, (a, b) in enumerate(zip(points, points[1:])):
+        d = add(b, a, -1); l = math.dist(a, b)
+        body += prim("Xform", f"Run{i}", xform(lerp(a, b, 0.5), (0, 0, -math.degrees(math.atan2(d[0], d[1])))) + over("Bounds", bounds(r, l + r) + wired({"flow": wire, "shift_m": wire.replace("_level", "_shift_m")})), refs=f"@../components/pipe_{what}.usda@</Pipe{what.title()}>")
+    return prim("Xform", name, body)
+
+# ---------------------------------------------------------------- scenes
+def outputs(model):
+    """Every output that a model declares."""
+    names = []
+    for line in re.findall(r"^  (?:discrete )?output Real (.+?);", re.sub(r'"[^"]*"', "", (HOME / f"sim/models/{model}.mo").read_text()), re.M):
+        while "(" in line: line = re.sub(r"\([^()]*\)", "", line)
+        names += [n.split("=")[0].strip() for n in line.split(",")]
+    return names
+def program(name, model, parameters=None, wires=None, inputs=None):
+    asset = model if "://" in model else f"../models/{model}.mo"
+    out = ["orbit_time_s"] + [f"{k}_{a}" for k in ("position", "velocity") for a in "xyz"] if "://" in model else outputs(model)
+    b = f'uniform token info:implementationSource = "sourceAsset"\nuniform asset info:sourceAsset = @{asset}@\n'
+    b += "".join(f"custom double parameters:{k} = {float(v)!r}\n" for k, v in (parameters or {}).items()) + "".join(f"double inputs:{k} = {num(v)}\n" for k, v in (inputs or {}).items())
+    b += "".join(f"double inputs:{k}.connect = <{v}>\n" for k, v in (wires or {}).items()) + "".join(f"double outputs:{k}\n" for k in out)
+    return prim("Scope", name, b, ["LunCoProgramAPI"])
+def script(name, file, extra=""): return prim("Scope", name, f'uniform token info:implementationSource = "sourceAsset"\nuniform asset info:sourceAsset = @{file}@\n' + extra, ["LunCoProgramAPI"])
+
+ARM = 200.0
+def slide(name, at, inner):
+    """A prim that a program can shift. LunCoSim lets a program turn a part of something that flies, not shift it. So
+    each axis has a pair of arms, like a scissor lift: turned by t, -2t and t they shift the end by 2*ARM*cos(t) along
+    the axis and leave its attitude as it was. sim/scripts/slide.rhai sets the angles."""
+    for axis in (2, 1, 0):
+        t = math.degrees(math.acos(at[axis]/(2*ARM))); hinge = 0 if axis == 2 else 2; step = [0, 0, 0]; step[axis] = ARM
+        turn = lambda a: tuple(a if i == hinge else 0 for i in range(3)); n = "XYZ"[axis]
+        inner = prim("Xform", n + "1", xform((0, 0, 0), turn(t)) + prim("Xform", n + "2", xform(step, turn(-2*t)) + prim("Xform", n + "3", xform(step, turn(t)) + inner)))
+    return prim("Xform", name, inner)
+END = "X1/X2/X3/Y1/Y2/Y3/Z1/Z2/Z3"
+
+EPOCH = 2461396.0                 # 21 December 2026, 12:00: the day of the Starship twin's flight
+SHIP_TURN = {"tanker": 90, "lander": -90}        # turns the ship's back, +z or -z in its own twin, to +x
+def camera(name, eye, look, focal=35.0):
+    """A camera in the travelling frame: its eye and its aim are prims, which a program may move."""
+    return (slide(name + "Eye", (eye[0], eye[1], eye[2]-1), prim("Xform", "At", xform((0, 0, 0)))) + slide(name + "Look", look, prim("Xform", "At", xform((0, 0, 0)))) + prim("Camera", name,
+        f'uniform token lunco:cameraRole = "viewport"\nuniform token lunco:cameraPose = "aimed"\nrel lunco:cameraAim:target = <{{local}}/{name}Look/{END}/At>\nrel lunco:cameraAim:anchor = <{{local}}/{name}Eye/{END}/At>\ndouble3 lunco:cameraAim:offset = (0, 0, 1)\nuniform token lunco:cameraAim:offsetAxes = "anchor"\nuniform token lunco:cameraAim:up = "anchor"\n'
+        f"float focalLength = {num(focal)}\nfloat verticalAperture = 36\nfloat horizontalAperture = 20.25\nfloat2 clippingRange = (0.3, 100000000)\n", ["LunCoCameraAPI"]))
+def orbiting(name, inside, doc, scripts, orbit=None, anomaly=158.0, more="", node=40.0, exposure=14.6, fill=900.0):
+    """A scene that flies round the Earth with `inside`, which stands in the travelling frame."""
+    W = "/" + name; F = f"{W}/Flight"; O = f"{F}/Orbit"
+    if orbit is None: orbit = program("Orbit", "lunco://models/LunCo/Orbits/SecularOrbit.mo", dict(semi_major_axis=6778137.0, eccentricity=0.0005, inclination_deg=30.5, raan_deg=node, arg_periapsis_deg=0.0, mean_anomaly_deg=anomaly, epoch_s=851126400.0), {"celestial_time_s": F + ".outputs:celestial_time_s"})
+    state = {f"{k}_{a}": f"{O}.outputs:{k}_{a}" for k in ("position", "velocity") for a in "xyz"}
+    b = f"double lunco:time:epochJd = {EPOCH}\ndouble lunco:anchor:lat = 0.0\ndouble lunco:anchor:lon = 0.0\ndouble lunco:anchor:height = 400000.0\nint lunco:anchor:body = 399\n"
+    b += prim("DistantLight", "Sun", "float inputs:shadow:distance = 400\nfloat lunco:shadow:firstCascadeFarBound = 60\n", refs="@lunco://lighting/sun.usda@</Sun>")
+    b += prim("LunCoEnvironment", "Environment", f"float lunco:env:exposureEv100 = {exposure}\n") + prim("DomeLight", "Fill", f"float inputs:intensity = {num(fill)}\ncolor3f inputs:color = (0.6, 0.75, 1.0)\n")
+    b += prim("Xform", "Stars", refs="@lunco://components/environment/starfield_sky.usda@</StarfieldSky>") + prim("", "SolarSystem", refs="@lunco://celestial/solar_system.usda@</SolarSystem>")
+    fly = "int lunco:orbit:body = 399\ndouble outputs:celestial_time_s = 0.0\ndouble outputs:celestial_rate = 1.0\n" + f"double inputs:orbit_time_s.connect = <{O}.outputs:orbit_time_s>\n" + "".join(f"double inputs:orbit_{k}.connect = <{v}>\n" for k, v in state.items())
+    fly += orbit + program("Frame", "OrbitFrame", None, {"celestial_time_s": O + ".outputs:orbit_time_s"} | state)
+    b += prim("Xform", "Flight", fly + prim("Xform", "Local", xform(None, (0, 0, 0)) + inside.replace("{local}", F + "/Local")), ["LunCoOrbitAPI", "LunCoOrbitStateAPI"])
+    b += more + "".join(script(n, f) for n, f in scripts)
+    text = layer(name, prim("Xform", name, b, ["LunCoEpochAPI"], meta=['kind = "group"']), doc)
+    return ours(text)
+
+def ship(kind, jets=None, level=None, at=(-LATCHED, 0, 0)):
+    body = prim("Xform", "Shape", xform((0, -4, 0) if kind == "lander" else (0, 0, 0), (0, SHIP_TURN[kind], 0)) + (over("Thrusters", 'token visibility = "invisible"\n') if kind == "lander" else ""), refs=LANDER if kind == "lander" else STEEL)
+    return slide("Ship", at, prim("Xform", "Hull", xform((0, 0, 0), (0, 0, 0)) + body + pods(jets, level)))
+def standing_depot(): return prim("Xform", "Depot", pods(), refs="@../components/depot.usda@</Depot>")
+CAMS = lambda: camera("Main", (-26, 9, 66), (-6, 3, 0), 40) + camera("Side", (-5, -2, 34), (-5, -5, 0), 35) + camera("Far", (-90, 40, 120), (-6, 0, 0), 50)
+
+def docking(kind="tanker", name="Docking", **parameters):
+    load = dict(ship_kg=236000, com_m=-9) if kind == "tanker" else dict(ship_kg=158000, com_m=-4)
+    more = program("Control", "Docking", load | parameters)
+    who = "A tanker" if kind == "tanker" else "The lunar Starship"
+    return orbiting(name, standing_depot() + ship(kind, f"/{name}/Control", at=(-34, 0.7, -0.9)) + CAMS(), f"{who} closes in on the depot on its attitude thrusters, touches and is latched.", [("Pilot", "../scripts/travel.rhai")], more=more)
+
+def transfer(kind="tanker", name="Transfer", **parameters):
+    T = f"/{name}/Process.outputs:"; Y = lambda h: B + h; x = -LATCHED
+    flow = lambda n: f"{T}{n}_level"
+    drops = {"fallen": T + "fallen", "slosh": T + "slosh"}
+    fill = lambda part, n, seed: liquid(f"Liquid{part}{n}", LOX if n == "lox" else CH4, n, drops | {"depth_m": f"{T}{part}_{n}_m", "flow": flow(n)}, seed)
+    ends = lambda s: xform((0, 0, 0))
+    inside = prim("Xform", "Depot", fill("to", "lox", 1) + fill("to", "ch4", 2) + pods(), refs="@../components/depot_cut.usda@</DepotCut>")
+    inside += prim("Xform", "Ship", xform((x, 0, 0)) + fill("from", "lox", 3) + fill("from", "ch4", 4) + pods(None, f"/{name}/Process"), refs=f"@../components/{kind}_cut.usda@</{kind.title()}Cut>")
+    # Lines in the plane of the cut: out of the bottom of the tank that gives, through the coupling, into the other tank.
+    z = 0.12; low, high = LOX[0] - 0.6, CH4[0] - 0.55
+    inside += pipe("PipeLox", [(x+2.2, low, z), (x+3.95, low, z), (x+3.95, Y(COUPLINGS[0]), z), (-3.95, Y(COUPLINGS[0]), z), (-3.95, low, z), (-2.2, low, z)], "lox", flow("lox"))
+    inside += pipe("PipeCh4", [(x+2.2, high, z), (x+3.55, high, z), (x+3.55, Y(COUPLINGS[1]), z), (-3.55, Y(COUPLINGS[1]), z), (-3.55, high, z), (-2.2, high, z)], "ch4", flow("ch4"))
+    return orbiting(name, inside + CAMS(), "Propellant flows from one ship to the other. Both are cut open.", [("Pilot", "../scripts/travel.rhai")], more=program("Process", "Transfer", parameters))
+
+def campaign():
+    inside = standing_depot()
+    return orbiting("Campaign", inside + ship("tanker") + CAMS(), "Time-lapse: one tanker after the other fills the depot, until it holds what the lunar Starship needs.", [("Pilot", "../scripts/travel.rhai")], more=program("Tankers", "Campaign"))
+
+def launch():
+    """The Starship twin's launch with the lunar ship on the booster. It weighs what the other ship weighs there, 1203.4 t, so the flight is the same."""
+    body = over("Shape", 'token visibility = "invisible"\n') + prim("Xform", "Lander", xform((0, -4, 0), (0, 90, 0)) + over("Thrusters", 'token visibility = "invisible"\n'), refs=LANDER)
+    cam = lambda name, at, look, focal: prim("Camera", name, f"float focalLength = {focal}\nfloat2 clippingRange = (0.5, 200000)\nfloat exposure:fStop = 11\nfloat exposure:iso = 100\nfloat exposure:responsivity = 1\nfloat exposure:time = 0.004\ndouble3 lunco:cameraLookAt = {vec(look)}\n" + xform(at), ["LunCoCameraAPI"])
+    b = over("ShipFlight", "custom double parameters:dry_kg = 120000\ncustom double parameters:payload_kg = 5000\ncustom double parameters:propellant_start_kg = 1078388.1\n")
+    b += over("Rig", over("Stack", over("Ship", over("Body", body)))) + cam("Low", (118, 6, 205), (0, 78, 0), 30) + cam("Face", (150, 70, 250), (0, 92, 0), 60)
+    return layer("Launch", prim("Xform", "Launch", b, refs="@twin://starship/sim/scenes/launch.usda@"), "The lunar Starship lifts off on Super Heavy.")
+
+EXHAUST = "@lunco://components/propulsion/vacuum_exhaust.usda@"
+def departure():
+    D = "/Departure/Flight/Orbit.outputs:"; plume = ""
+    for i in range(3):
+        px, _, pz = pol(2.85, 30+120*i); r, l = 34.0, 90.0
+        plume += prim("Xform", f"Plume{i+1}", xform((px, -17.95, pz)) + over("Looks", over("Gas", over("Shader", "".join(f"float inputs:{k} = {num(v)}\n" for k, v in dict(bound_m=r, length_m=l, nozzle_m=1.15, spread=6.0, luminance_cd_m2=420000.0, core_m=9.0, steps=64).items()))))
+            + over("Bounds", f"double radius = {r}\ndouble height = {l}\nfloat3[] extent = [{vec((-r, -l/2, -r))}, {vec((r, l/2, r))}]\n" + xform((0, -l/2, 0)) + f"double inputs:level.connect = <{D}level>\ndouble inputs:spread = 6.0\n"), refs=EXHAUST)
+    glow = prim("SphereLight", "EngineLight", f"color3f inputs:color = (1.0, 0.82, 0.62)\nfloat inputs:intensity = 0.0\nfloat inputs:radius = 1.6\nbool inputs:shadow:enable = false\nfloat lunco:light:range = 3000\ndouble inputs:light_intensity = 0\ndouble inputs:light_intensity.connect = <{D}light_lm>\n" + xform((0, -24, 0)), ["ShadowAPI", "LunCoLightAPI"])
+    body = prim("Xform", "Ship", xform((0, 0, 0), (0, 0, -90)) + prim("Xform", "Shape", xform((0, 0, 0), (0, -90, 0)) + over("Thrusters", 'token visibility = "invisible"\n'), refs=LANDER) + pods() + plume + glow)
+    return orbiting("Departure", body + CAMS(), "The full lunar Starship leaves for the Moon.", [("Pilot", "../scripts/travel.rhai")], orbit=program("Orbit", "Departure", None, {"celestial_time_s": "/Departure/Flight.outputs:celestial_time_s"}))
+
+LAYERS = {"sim/components/thruster_gas.usda": lambda: shown("ThrusterGas", "volume", "thruster_gas", 5.0, 13.0, (0, -6.5, 0), "Gas of one attitude thruster in vacuum. It leaves the origin along -Y. Connect Bounds.inputs:level to how far the valve is open.", ["level"], bound_m=5.0, length_m=13.0, nozzle_m=0.16, spread=5.0),
+    **{f"sim/components/liquid_{n}.usda": lambda n=n, c=c: shown(f"Liquid{n.title()}", "volume", "tank_liquid", 4.32, 18.2, (0, 0, 0), "Liquid in a tank that is cut open along its axis: the half with z < 0.", ["depth_m", "fallen", "slosh", "flow"], radius_m=4.32, height_m=18.2, color=c) for n, c in (("lox", BLUE), ("ch4", AMBER))},
+    **{f"sim/components/pipe_{n}.usda": lambda n=n, c=c: shown(f"Pipe{n.title()}", "surface", "flow_line", 0.17, 2.0, (0, 0, 0), "A straight piece of a propellant line, along which the flow is shown from -Y to +Y.", ["flow", "shift_m"], color=c) for n, c in (("lox", BLUE), ("ch4", AMBER))},
+    "sim/components/pod_upper.usda": lambda: pod(True), "sim/components/pod_lower.usda": lambda: pod(False), "sim/components/depot.usda": depot,
+    "sim/components/depot_cut.usda": lambda: cut("DepotCut", "Shell", "The depot cut open along its axis: the half with z < 0. Tanks, pipes and frames are drawn to be understood, not after a plan.", lambda k: probes_behind(k)),
+    "sim/components/tanker_cut.usda": lambda: cut("TankerCut", "Steel", "A tanker cut open along its axis.", lambda k: (tile_side(k), back_gear(k))),
+    "sim/components/lander_cut.usda": lambda: cut("LanderCut", "Shell", "The lunar Starship cut open along its axis.", back_gear),
+    "sim/scenes/launch.usda": launch, "sim/scenes/docking.usda": docking, "sim/scenes/lander_docking.usda": lambda: docking("lander", "LanderDocking"),
+    "sim/scenes/transfer.usda": lambda: transfer(pace=40), "sim/scenes/campaign.usda": campaign, "sim/scenes/departure.usda": departure,
+    "sim/scenes/filling.usda": lambda: transfer("lander", "Filling", pace=400, load_kg=1302000, from_start_kg=1305000, to_start_kg=74800)}
+def verify(scene, root, script_file, changes=""):
+    """A verification case: the scene, a script that judges it, and changes to it."""
+    return layer(root, prim("Xform", root, changes + prim("Scope", "Verification", script("Observer", f"../../scripts/tests/{script_file}.rhai")), refs=f"@../{scene}.usda@"), f"{scene}.usda with a script that judges it.")
+FAST = over("Control", "custom double parameters:contact_mps = 0.25\n")
+LAYERS |= {f"sim/scenes/tests/verify_{n}.usda": (lambda a=a: verify(*a)) for n, a in dict(docking=("docking", "Docking", "verify_docking"), lander_docking=("lander_docking", "LanderDocking", "verify_lander_docking"),
+    hard_contact=("docking", "Docking", "verify_hard_contact", FAST), transfer=("transfer", "Transfer", "verify_transfer"), filling=("filling", "Filling", "verify_filling"),
+    campaign=("campaign", "Campaign", "verify_campaign"), departure=("departure", "Departure", "verify_departure", over("Flight", over("Orbit", "custom double parameters:pace = 4.0\n")))).items()}
+# The climb to orbit of the Starship twin with the lunar ship's masses: 41.9 t less ship and payload, so much more propellant.
+CLIMB = over("ShipFlight", "custom double parameters:dry_kg = 120000\ncustom double parameters:payload_kg = 5000\ncustom double parameters:propellant_start_kg = 364461\n")
+LAYERS["sim/scenes/tests/verify_orbit.usda"] = lambda: layer("Orbit", prim("Xform", "Orbit", CLIMB + prim("Scope", "Verification", script("Observer", "../../scripts/tests/verify_orbit.rhai")), refs="@twin://starship/sim/scenes/orbit.usda@"), "The lunar Starship's climb to orbit, with a script that judges it.")
+def probes_behind(k):
+    """Probes and sleeves at -x that lie behind the cut."""
+    whole = Parts(); probes(whole)
+    for name, (mesh, mat, smooth) in whole.d.items():
+        keep = k(name, mat, smooth)
+        for start, count, _ in mesh.g:
+            if max(p[2] for p in mesh.p[start:start+count]) < 0.35 and min(p[2] for p in mesh.p[start:start+count]) < -0.4:
+                keep.add(mesh.p[start:start+count], [[i-start for i in f] for f in mesh.f if start <= f[0] < start+count])
+    k.d = {n: v for n, v in k.d.items() if v[0].p}
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0]); ap.add_argument("--api", type=int); ap.add_argument("--print", dest="show"); ap.add_argument("--only", default=""); a = ap.parse_args()
+    if a.show: print(LAYERS[next(k for k in LAYERS if a.show in k)]()); sys.exit()
+    if not a.api: ap.error("--api PORT or --print NAME")
+    sim = Sim(a.api)
+    for path, make in LAYERS.items():
+        if a.only and not any(k in path for k in a.only.split(",")): continue
+        reply, _ = sim.save_layer(path, make()); print(path, json.dumps(reply)[:90])

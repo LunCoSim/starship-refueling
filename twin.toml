@@ -1,0 +1,72 @@
+uuid = "0aa67509-0cae-413c-8bb8-1a9924a02bd0"
+name = "Starship Refueling"
+version = "0.1.0"
+description = "How a lunar Starship is filled in Earth orbit: tankers dock with a depot, propellant flows from ship to ship, and the full ship leaves for the Moon."
+
+[[dependencies]]
+name = "starship"
+uuid = "00c33497-2277-4d3a-8993-2817ef5a4ec6"
+git = "https://github.com/LunCoSim/starship"
+branch = "refueling"
+
+[[dependencies]]
+name = "lunar-starship"
+uuid = "11406ab1-f453-4c31-87fc-3e6e265b2919"
+git = "https://github.com/LunCoSim/lunar-starship"
+branch = "refueling"
+
+[usd]
+default_scene = "sim/scenes/docking.usda"
+scenes = ["sim/scenes/*.usda", "sim/scenes/tests/*.usda"]
+
+[sysml]
+root = "requirements/refueling.sysml"
+paths = ["requirements"]
+
+[[verification.cases]]
+name = "Refueling::TankerDocks"
+scene = "sim/scenes/tests/verify_docking.usda"
+script = "sim/scripts/tests/verify_docking.rhai"
+verdict_channel = "REFUEL_DOCKING"
+
+[[verification.cases]]
+name = "Refueling::LanderDocks"
+scene = "sim/scenes/tests/verify_lander_docking.usda"
+script = "sim/scripts/tests/verify_lander_docking.rhai"
+verdict_channel = "REFUEL_LANDER_DOCKING"
+
+[[verification.cases]]
+name = "Refueling::HardContactIsRefused"
+scene = "sim/scenes/tests/verify_hard_contact.usda"
+script = "sim/scripts/tests/verify_hard_contact.rhai"
+verdict_channel = "REFUEL_HARD_CONTACT"
+
+[[verification.cases]]
+name = "Refueling::PropellantTransferred"
+scene = "sim/scenes/tests/verify_transfer.usda"
+script = "sim/scripts/tests/verify_transfer.rhai"
+verdict_channel = "REFUEL_TRANSFER"
+
+[[verification.cases]]
+name = "Refueling::LanderFilled"
+scene = "sim/scenes/tests/verify_filling.usda"
+script = "sim/scripts/tests/verify_filling.rhai"
+verdict_channel = "REFUEL_FILLING"
+
+[[verification.cases]]
+name = "Refueling::DepotFilled"
+scene = "sim/scenes/tests/verify_campaign.usda"
+script = "sim/scripts/tests/verify_campaign.rhai"
+verdict_channel = "REFUEL_CAMPAIGN"
+
+[[verification.cases]]
+name = "Refueling::LeavesForTheMoon"
+scene = "sim/scenes/tests/verify_departure.usda"
+script = "sim/scripts/tests/verify_departure.rhai"
+verdict_channel = "REFUEL_DEPARTURE"
+
+[[verification.cases]]
+name = "Refueling::LanderReachesOrbit"
+scene = "sim/scenes/tests/verify_orbit.usda"
+script = "sim/scripts/tests/verify_orbit.rhai"
+verdict_channel = "REFUEL_ORBIT"

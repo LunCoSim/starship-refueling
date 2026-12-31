@@ -1,0 +1,23 @@
+#usda 1.0
+(
+    defaultPrim = "LanderDocking"
+    doc = "lander_docking.usda with a script that judges it."
+    metersPerUnit = 1.0
+    upAxis = "Y"
+)
+
+def Xform "LanderDocking" (
+    prepend references = @../lander_docking.usda@
+)
+{
+    def Scope "Verification"
+    {
+        def Scope "Observer" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @../../scripts/tests/verify_lander_docking.rhai@
+        }
+    }
+}

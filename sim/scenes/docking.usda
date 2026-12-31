@@ -1,0 +1,1733 @@
+#usda 1.0
+(
+    defaultPrim = "Docking"
+    doc = "A tanker closes in on the depot on its attitude thrusters, touches and is latched."
+    metersPerUnit = 1.0
+    upAxis = "Y"
+)
+
+def Xform "Docking" (
+    kind = "group"
+    prepend apiSchemas = ["LunCoEpochAPI"]
+)
+{
+    double lunco:time:epochJd = 2461396.0
+    double lunco:anchor:lat = 0.0
+    double lunco:anchor:lon = 0.0
+    double lunco:anchor:height = 400000.0
+    int lunco:anchor:body = 399
+    def DistantLight "Sun" (
+        prepend references = @lunco://lighting/sun.usda@</Sun>
+    )
+    {
+        float inputs:shadow:distance = 400
+        float lunco:shadow:firstCascadeFarBound = 60
+    }
+    def LunCoEnvironment "Environment"
+    {
+        float lunco:env:exposureEv100 = 14.6
+    }
+    def DomeLight "Fill"
+    {
+        float inputs:intensity = 900.0
+        color3f inputs:color = (0.6, 0.75, 1.0)
+    }
+    def Xform "Stars" (
+        prepend references = @lunco://components/environment/starfield_sky.usda@</StarfieldSky>
+    )
+    {
+    }
+    def "SolarSystem" (
+        prepend references = @lunco://celestial/solar_system.usda@</SolarSystem>
+    )
+    {
+    }
+    def Xform "Flight" (
+        prepend apiSchemas = ["LunCoOrbitAPI", "LunCoOrbitStateAPI"]
+    )
+    {
+        int lunco:orbit:body = 399
+        double outputs:celestial_time_s = 0.0
+        double outputs:celestial_rate = 1.0
+        double inputs:orbit_time_s.connect = </Docking/Flight/Orbit.outputs:orbit_time_s>
+        double inputs:orbit_position_x.connect = </Docking/Flight/Orbit.outputs:position_x>
+        double inputs:orbit_position_y.connect = </Docking/Flight/Orbit.outputs:position_y>
+        double inputs:orbit_position_z.connect = </Docking/Flight/Orbit.outputs:position_z>
+        double inputs:orbit_velocity_x.connect = </Docking/Flight/Orbit.outputs:velocity_x>
+        double inputs:orbit_velocity_y.connect = </Docking/Flight/Orbit.outputs:velocity_y>
+        double inputs:orbit_velocity_z.connect = </Docking/Flight/Orbit.outputs:velocity_z>
+        def Scope "Orbit" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @lunco://models/LunCo/Orbits/SecularOrbit.mo@
+            custom double parameters:semi_major_axis = 6778137.0
+            custom double parameters:eccentricity = 0.0005
+            custom double parameters:inclination_deg = 30.5
+            custom double parameters:raan_deg = 40.0
+            custom double parameters:arg_periapsis_deg = 0.0
+            custom double parameters:mean_anomaly_deg = 158.0
+            custom double parameters:epoch_s = 851126400.0
+            double inputs:celestial_time_s.connect = </Docking/Flight.outputs:celestial_time_s>
+            double outputs:orbit_time_s
+            double outputs:position_x
+            double outputs:position_y
+            double outputs:position_z
+            double outputs:velocity_x
+            double outputs:velocity_y
+            double outputs:velocity_z
+        }
+        def Scope "Frame" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @../models/OrbitFrame.mo@
+            double inputs:celestial_time_s.connect = </Docking/Flight/Orbit.outputs:orbit_time_s>
+            double inputs:position_x.connect = </Docking/Flight/Orbit.outputs:position_x>
+            double inputs:position_y.connect = </Docking/Flight/Orbit.outputs:position_y>
+            double inputs:position_z.connect = </Docking/Flight/Orbit.outputs:position_z>
+            double inputs:velocity_x.connect = </Docking/Flight/Orbit.outputs:velocity_x>
+            double inputs:velocity_y.connect = </Docking/Flight/Orbit.outputs:velocity_y>
+            double inputs:velocity_z.connect = </Docking/Flight/Orbit.outputs:velocity_z>
+            double outputs:up_x
+            double outputs:up_y
+            double outputs:up_z
+            double outputs:along_x
+            double outputs:along_y
+            double outputs:along_z
+            double outputs:height_km
+            double outputs:speed_kmh
+            double outputs:orbit_rate
+        }
+        def Xform "Local"
+        {
+            double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
+            uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+            def Xform "Depot" (
+                prepend references = @../components/depot.usda@</Depot>
+            )
+            {
+                def Xform "PodU1" (
+                    prepend references = @../components/pod_upper.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (3.16784, 14.0, 3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -45.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+                def Xform "PodU2" (
+                    prepend references = @../components/pod_upper.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (-3.16784, 14.0, 3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -135.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+                def Xform "PodU3" (
+                    prepend references = @../components/pod_upper.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (-3.16784, 14.0, -3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -225.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+                def Xform "PodU4" (
+                    prepend references = @../components/pod_upper.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (3.16784, 14.0, -3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -315.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+                def Xform "PodL1" (
+                    prepend references = @../components/pod_lower.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (3.16784, -15.0, 3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -45.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+                def Xform "PodL2" (
+                    prepend references = @../components/pod_lower.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (-3.16784, -15.0, 3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -135.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+                def Xform "PodL3" (
+                    prepend references = @../components/pod_lower.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (-3.16784, -15.0, -3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -225.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+                def Xform "PodL4" (
+                    prepend references = @../components/pod_lower.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (3.16784, -15.0, -3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -315.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+            }
+            def Xform "Ship"
+            {
+                def Xform "X1"
+                {
+                    double3 xformOp:translate = (0.0, 0.0, 0.0)
+                    double3 xformOp:rotateXYZ = (0.0, 0.0, 94.87602)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    def Xform "X2"
+                    {
+                        double3 xformOp:translate = (200.0, 0.0, 0.0)
+                        double3 xformOp:rotateXYZ = (0.0, 0.0, -189.75205)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                        def Xform "X3"
+                        {
+                            double3 xformOp:translate = (200.0, 0.0, 0.0)
+                            double3 xformOp:rotateXYZ = (0.0, 0.0, 94.87602)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                            def Xform "Y1"
+                            {
+                                double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                double3 xformOp:rotateXYZ = (0.0, 0.0, 89.89973)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                def Xform "Y2"
+                                {
+                                    double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                    double3 xformOp:rotateXYZ = (0.0, 0.0, -179.79946)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                    def Xform "Y3"
+                                    {
+                                        double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                        double3 xformOp:rotateXYZ = (0.0, 0.0, 89.89973)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                        def Xform "Z1"
+                                        {
+                                            double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                            double3 xformOp:rotateXYZ = (90.12892, 0.0, 0.0)
+                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                            def Xform "Z2"
+                                            {
+                                                double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                double3 xformOp:rotateXYZ = (-180.25783, 0.0, 0.0)
+                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                def Xform "Z3"
+                                                {
+                                                    double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                    double3 xformOp:rotateXYZ = (90.12892, 0.0, 0.0)
+                                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                    def Xform "Hull"
+                                                    {
+                                                        double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                                        double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
+                                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                        def Xform "Shape" (
+                                                            prepend references = @twin://starship/sim/components/ship.usda@</Ship>
+                                                        )
+                                                        {
+                                                            double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                                            double3 xformOp:rotateXYZ = (0.0, 90.0, 0.0)
+                                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                        }
+                                                        def Xform "PodU1" (
+                                                            prepend references = @../components/pod_upper.usda@</Pod>
+                                                        )
+                                                        {
+                                                            double3 xformOp:translate = (3.16784, 14.0, 3.16784)
+                                                            double3 xformOp:rotateXYZ = (0.0, -45.0, 0.0)
+                                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                            def Xform "Gas1" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.41, 0.0, 0.0)
+                                                                double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 3.7
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_1>
+                                                                }
+                                                            }
+                                                            def Xform "Gas2" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, -0.22, -0.69)
+                                                                double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 7.4
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_2>
+                                                                }
+                                                            }
+                                                            def Xform "Gas3" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, -0.22, 0.69)
+                                                                double3 xformOp:rotateXYZ = (-90.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 11.1
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_3>
+                                                                }
+                                                            }
+                                                            def Xform "Gas4" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, 0.69, 0.0)
+                                                                double3 xformOp:rotateXYZ = (180.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 16.0
+                                                                            float inputs:seed = 14.8
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 16.0
+                                                                    float3[] extent = [(-5.0, -8.0, -5.0), (5.0, 8.0, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -8.0, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_4>
+                                                                }
+                                                            }
+                                                        }
+                                                        def Xform "PodU2" (
+                                                            prepend references = @../components/pod_upper.usda@</Pod>
+                                                        )
+                                                        {
+                                                            double3 xformOp:translate = (-3.16784, 14.0, 3.16784)
+                                                            double3 xformOp:rotateXYZ = (0.0, -135.0, 0.0)
+                                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                            def Xform "Gas5" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.41, 0.0, 0.0)
+                                                                double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 18.5
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_5>
+                                                                }
+                                                            }
+                                                            def Xform "Gas6" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, -0.22, -0.69)
+                                                                double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 22.2
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_6>
+                                                                }
+                                                            }
+                                                            def Xform "Gas7" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, -0.22, 0.69)
+                                                                double3 xformOp:rotateXYZ = (-90.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 25.9
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_7>
+                                                                }
+                                                            }
+                                                            def Xform "Gas8" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, 0.69, 0.0)
+                                                                double3 xformOp:rotateXYZ = (180.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 16.0
+                                                                            float inputs:seed = 29.6
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 16.0
+                                                                    float3[] extent = [(-5.0, -8.0, -5.0), (5.0, 8.0, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -8.0, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_8>
+                                                                }
+                                                            }
+                                                        }
+                                                        def Xform "PodU3" (
+                                                            prepend references = @../components/pod_upper.usda@</Pod>
+                                                        )
+                                                        {
+                                                            double3 xformOp:translate = (-3.16784, 14.0, -3.16784)
+                                                            double3 xformOp:rotateXYZ = (0.0, -225.0, 0.0)
+                                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                            def Xform "Gas9" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.41, 0.0, 0.0)
+                                                                double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 33.3
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_9>
+                                                                }
+                                                            }
+                                                            def Xform "Gas10" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, -0.22, -0.69)
+                                                                double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 37.0
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_10>
+                                                                }
+                                                            }
+                                                            def Xform "Gas11" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, -0.22, 0.69)
+                                                                double3 xformOp:rotateXYZ = (-90.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 40.7
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_11>
+                                                                }
+                                                            }
+                                                            def Xform "Gas12" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, 0.69, 0.0)
+                                                                double3 xformOp:rotateXYZ = (180.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 16.0
+                                                                            float inputs:seed = 44.4
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 16.0
+                                                                    float3[] extent = [(-5.0, -8.0, -5.0), (5.0, 8.0, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -8.0, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_12>
+                                                                }
+                                                            }
+                                                        }
+                                                        def Xform "PodU4" (
+                                                            prepend references = @../components/pod_upper.usda@</Pod>
+                                                        )
+                                                        {
+                                                            double3 xformOp:translate = (3.16784, 14.0, -3.16784)
+                                                            double3 xformOp:rotateXYZ = (0.0, -315.0, 0.0)
+                                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                            def Xform "Gas13" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.41, 0.0, 0.0)
+                                                                double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 48.1
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_13>
+                                                                }
+                                                            }
+                                                            def Xform "Gas14" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, -0.22, -0.69)
+                                                                double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 51.8
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_14>
+                                                                }
+                                                            }
+                                                            def Xform "Gas15" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, -0.22, 0.69)
+                                                                double3 xformOp:rotateXYZ = (-90.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 55.5
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_15>
+                                                                }
+                                                            }
+                                                            def Xform "Gas16" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, 0.69, 0.0)
+                                                                double3 xformOp:rotateXYZ = (180.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 16.0
+                                                                            float inputs:seed = 59.2
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 16.0
+                                                                    float3[] extent = [(-5.0, -8.0, -5.0), (5.0, 8.0, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -8.0, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_16>
+                                                                }
+                                                            }
+                                                        }
+                                                        def Xform "PodL1" (
+                                                            prepend references = @../components/pod_lower.usda@</Pod>
+                                                        )
+                                                        {
+                                                            double3 xformOp:translate = (3.16784, -15.0, 3.16784)
+                                                            double3 xformOp:rotateXYZ = (0.0, -45.0, 0.0)
+                                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                            def Xform "Gas17" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.41, 0.0, 0.0)
+                                                                double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 62.9
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_17>
+                                                                }
+                                                            }
+                                                            def Xform "Gas18" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, 0.22, -0.69)
+                                                                double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 66.6
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_18>
+                                                                }
+                                                            }
+                                                            def Xform "Gas19" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, 0.22, 0.69)
+                                                                double3 xformOp:rotateXYZ = (-90.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 70.3
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_19>
+                                                                }
+                                                            }
+                                                            def Xform "Gas20" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, -0.69, 0.0)
+                                                                double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 16.0
+                                                                            float inputs:seed = 74.0
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 16.0
+                                                                    float3[] extent = [(-5.0, -8.0, -5.0), (5.0, 8.0, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -8.0, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_20>
+                                                                }
+                                                            }
+                                                        }
+                                                        def Xform "PodL2" (
+                                                            prepend references = @../components/pod_lower.usda@</Pod>
+                                                        )
+                                                        {
+                                                            double3 xformOp:translate = (-3.16784, -15.0, 3.16784)
+                                                            double3 xformOp:rotateXYZ = (0.0, -135.0, 0.0)
+                                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                            def Xform "Gas21" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.41, 0.0, 0.0)
+                                                                double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 77.7
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_21>
+                                                                }
+                                                            }
+                                                            def Xform "Gas22" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, 0.22, -0.69)
+                                                                double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 81.4
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_22>
+                                                                }
+                                                            }
+                                                            def Xform "Gas23" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, 0.22, 0.69)
+                                                                double3 xformOp:rotateXYZ = (-90.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 85.1
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_23>
+                                                                }
+                                                            }
+                                                            def Xform "Gas24" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, -0.69, 0.0)
+                                                                double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 16.0
+                                                                            float inputs:seed = 88.8
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 16.0
+                                                                    float3[] extent = [(-5.0, -8.0, -5.0), (5.0, 8.0, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -8.0, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_24>
+                                                                }
+                                                            }
+                                                        }
+                                                        def Xform "PodL3" (
+                                                            prepend references = @../components/pod_lower.usda@</Pod>
+                                                        )
+                                                        {
+                                                            double3 xformOp:translate = (-3.16784, -15.0, -3.16784)
+                                                            double3 xformOp:rotateXYZ = (0.0, -225.0, 0.0)
+                                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                            def Xform "Gas25" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.41, 0.0, 0.0)
+                                                                double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 92.5
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_25>
+                                                                }
+                                                            }
+                                                            def Xform "Gas26" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, 0.22, -0.69)
+                                                                double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 96.2
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_26>
+                                                                }
+                                                            }
+                                                            def Xform "Gas27" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, 0.22, 0.69)
+                                                                double3 xformOp:rotateXYZ = (-90.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 99.9
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_27>
+                                                                }
+                                                            }
+                                                            def Xform "Gas28" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, -0.69, 0.0)
+                                                                double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 16.0
+                                                                            float inputs:seed = 103.6
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 16.0
+                                                                    float3[] extent = [(-5.0, -8.0, -5.0), (5.0, 8.0, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -8.0, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_28>
+                                                                }
+                                                            }
+                                                        }
+                                                        def Xform "PodL4" (
+                                                            prepend references = @../components/pod_lower.usda@</Pod>
+                                                        )
+                                                        {
+                                                            double3 xformOp:translate = (3.16784, -15.0, -3.16784)
+                                                            double3 xformOp:rotateXYZ = (0.0, -315.0, 0.0)
+                                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                            def Xform "Gas29" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.41, 0.0, 0.0)
+                                                                double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 107.3
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_29>
+                                                                }
+                                                            }
+                                                            def Xform "Gas30" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, 0.22, -0.69)
+                                                                double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 111.0
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_30>
+                                                                }
+                                                            }
+                                                            def Xform "Gas31" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, 0.22, 0.69)
+                                                                double3 xformOp:rotateXYZ = (-90.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 13.0
+                                                                            float inputs:seed = 114.7
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 13.0
+                                                                    float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -6.5, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_31>
+                                                                }
+                                                            }
+                                                            def Xform "Gas32" (
+                                                                prepend references = @../components/thruster_gas.usda@</ThrusterGas>
+                                                            )
+                                                            {
+                                                                double3 xformOp:translate = (0.17, -0.69, 0.0)
+                                                                double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
+                                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                                over "Looks"
+                                                                {
+                                                                    over "Look"
+                                                                    {
+                                                                        over "Shader"
+                                                                        {
+                                                                            float inputs:bound_m = 5.0
+                                                                            float inputs:length_m = 16.0
+                                                                            float inputs:seed = 118.4
+                                                                        }
+                                                                    }
+                                                                }
+                                                                over "Bounds"
+                                                                {
+                                                                    double radius = 5.0
+                                                                    double height = 16.0
+                                                                    float3[] extent = [(-5.0, -8.0, -5.0), (5.0, 8.0, 5.0)]
+                                                                    double3 xformOp:translate = (0.0, -8.0, 0.0)
+                                                                    uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                                    double inputs:level.connect = </Docking/Control.outputs:jet_32>
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            def Xform "MainEye"
+            {
+                def Xform "X1"
+                {
+                    double3 xformOp:translate = (0.0, 0.0, 0.0)
+                    double3 xformOp:rotateXYZ = (0.0, 0.0, 93.72685)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    def Xform "X2"
+                    {
+                        double3 xformOp:translate = (200.0, 0.0, 0.0)
+                        double3 xformOp:rotateXYZ = (0.0, 0.0, -187.45371)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                        def Xform "X3"
+                        {
+                            double3 xformOp:translate = (200.0, 0.0, 0.0)
+                            double3 xformOp:rotateXYZ = (0.0, 0.0, 93.72685)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                            def Xform "Y1"
+                            {
+                                double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                double3 xformOp:rotateXYZ = (0.0, 0.0, 88.71074)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                def Xform "Y2"
+                                {
+                                    double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                    double3 xformOp:rotateXYZ = (0.0, 0.0, -177.42147)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                    def Xform "Y3"
+                                    {
+                                        double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                        double3 xformOp:rotateXYZ = (0.0, 0.0, 88.71074)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                        def Xform "Z1"
+                                        {
+                                            double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                            double3 xformOp:rotateXYZ = (80.64796, 0.0, 0.0)
+                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                            def Xform "Z2"
+                                            {
+                                                double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                double3 xformOp:rotateXYZ = (-161.29593, 0.0, 0.0)
+                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                def Xform "Z3"
+                                                {
+                                                    double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                    double3 xformOp:rotateXYZ = (80.64796, 0.0, 0.0)
+                                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                    def Xform "At"
+                                                    {
+                                                        double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                                        uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            def Xform "MainLook"
+            {
+                def Xform "X1"
+                {
+                    double3 xformOp:translate = (0.0, 0.0, 0.0)
+                    double3 xformOp:rotateXYZ = (0.0, 0.0, 90.85947)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    def Xform "X2"
+                    {
+                        double3 xformOp:translate = (200.0, 0.0, 0.0)
+                        double3 xformOp:rotateXYZ = (0.0, 0.0, -181.71894)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                        def Xform "X3"
+                        {
+                            double3 xformOp:translate = (200.0, 0.0, 0.0)
+                            double3 xformOp:rotateXYZ = (0.0, 0.0, 90.85947)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                            def Xform "Y1"
+                            {
+                                double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                double3 xformOp:rotateXYZ = (0.0, 0.0, 89.57028)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                def Xform "Y2"
+                                {
+                                    double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                    double3 xformOp:rotateXYZ = (0.0, 0.0, -179.14056)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                    def Xform "Y3"
+                                    {
+                                        double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                        double3 xformOp:rotateXYZ = (0.0, 0.0, 89.57028)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                        def Xform "Z1"
+                                        {
+                                            double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                            double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                            def Xform "Z2"
+                                            {
+                                                double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                double3 xformOp:rotateXYZ = (-180.0, 0.0, 0.0)
+                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                def Xform "Z3"
+                                                {
+                                                    double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                    double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                    def Xform "At"
+                                                    {
+                                                        double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                                        uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            def Camera "Main" (
+                prepend apiSchemas = ["LunCoCameraAPI"]
+            )
+            {
+                uniform token lunco:cameraRole = "viewport"
+                uniform token lunco:cameraPose = "aimed"
+                rel lunco:cameraAim:target = </Docking/Flight/Local/MainLook/X1/X2/X3/Y1/Y2/Y3/Z1/Z2/Z3/At>
+                rel lunco:cameraAim:anchor = </Docking/Flight/Local/MainEye/X1/X2/X3/Y1/Y2/Y3/Z1/Z2/Z3/At>
+                double3 lunco:cameraAim:offset = (0, 0, 1)
+                uniform token lunco:cameraAim:offsetAxes = "anchor"
+                uniform token lunco:cameraAim:up = "anchor"
+                float focalLength = 40.0
+                float verticalAperture = 36
+                float horizontalAperture = 20.25
+                float2 clippingRange = (0.3, 100000000)
+            }
+            def Xform "SideEye"
+            {
+                def Xform "X1"
+                {
+                    double3 xformOp:translate = (0.0, 0.0, 0.0)
+                    double3 xformOp:rotateXYZ = (0.0, 0.0, 90.71622)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    def Xform "X2"
+                    {
+                        double3 xformOp:translate = (200.0, 0.0, 0.0)
+                        double3 xformOp:rotateXYZ = (0.0, 0.0, -181.43243)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                        def Xform "X3"
+                        {
+                            double3 xformOp:translate = (200.0, 0.0, 0.0)
+                            double3 xformOp:rotateXYZ = (0.0, 0.0, 90.71622)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                            def Xform "Y1"
+                            {
+                                double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                double3 xformOp:rotateXYZ = (0.0, 0.0, 90.28648)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                def Xform "Y2"
+                                {
+                                    double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                    double3 xformOp:rotateXYZ = (0.0, 0.0, -180.57296)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                    def Xform "Y3"
+                                    {
+                                        double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                        double3 xformOp:rotateXYZ = (0.0, 0.0, 90.28648)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                        def Xform "Z1"
+                                        {
+                                            double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                            double3 xformOp:rotateXYZ = (85.26772, 0.0, 0.0)
+                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                            def Xform "Z2"
+                                            {
+                                                double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                double3 xformOp:rotateXYZ = (-170.53544, 0.0, 0.0)
+                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                def Xform "Z3"
+                                                {
+                                                    double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                    double3 xformOp:rotateXYZ = (85.26772, 0.0, 0.0)
+                                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                    def Xform "At"
+                                                    {
+                                                        double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                                        uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            def Xform "SideLook"
+            {
+                def Xform "X1"
+                {
+                    double3 xformOp:translate = (0.0, 0.0, 0.0)
+                    double3 xformOp:rotateXYZ = (0.0, 0.0, 90.71622)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    def Xform "X2"
+                    {
+                        double3 xformOp:translate = (200.0, 0.0, 0.0)
+                        double3 xformOp:rotateXYZ = (0.0, 0.0, -181.43243)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                        def Xform "X3"
+                        {
+                            double3 xformOp:translate = (200.0, 0.0, 0.0)
+                            double3 xformOp:rotateXYZ = (0.0, 0.0, 90.71622)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                            def Xform "Y1"
+                            {
+                                double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                double3 xformOp:rotateXYZ = (0.0, 0.0, 90.71622)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                def Xform "Y2"
+                                {
+                                    double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                    double3 xformOp:rotateXYZ = (0.0, 0.0, -181.43243)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                    def Xform "Y3"
+                                    {
+                                        double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                        double3 xformOp:rotateXYZ = (0.0, 0.0, 90.71622)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                        def Xform "Z1"
+                                        {
+                                            double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                            double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                            def Xform "Z2"
+                                            {
+                                                double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                double3 xformOp:rotateXYZ = (-180.0, 0.0, 0.0)
+                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                def Xform "Z3"
+                                                {
+                                                    double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                    double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                    def Xform "At"
+                                                    {
+                                                        double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                                        uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            def Camera "Side" (
+                prepend apiSchemas = ["LunCoCameraAPI"]
+            )
+            {
+                uniform token lunco:cameraRole = "viewport"
+                uniform token lunco:cameraPose = "aimed"
+                rel lunco:cameraAim:target = </Docking/Flight/Local/SideLook/X1/X2/X3/Y1/Y2/Y3/Z1/Z2/Z3/At>
+                rel lunco:cameraAim:anchor = </Docking/Flight/Local/SideEye/X1/X2/X3/Y1/Y2/Y3/Z1/Z2/Z3/At>
+                double3 lunco:cameraAim:offset = (0, 0, 1)
+                uniform token lunco:cameraAim:offsetAxes = "anchor"
+                uniform token lunco:cameraAim:up = "anchor"
+                float focalLength = 35.0
+                float verticalAperture = 36
+                float horizontalAperture = 20.25
+                float2 clippingRange = (0.3, 100000000)
+            }
+            def Xform "FarEye"
+            {
+                def Xform "X1"
+                {
+                    double3 xformOp:translate = (0.0, 0.0, 0.0)
+                    double3 xformOp:rotateXYZ = (0.0, 0.0, 103.00288)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    def Xform "X2"
+                    {
+                        double3 xformOp:translate = (200.0, 0.0, 0.0)
+                        double3 xformOp:rotateXYZ = (0.0, 0.0, -206.00576)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                        def Xform "X3"
+                        {
+                            double3 xformOp:translate = (200.0, 0.0, 0.0)
+                            double3 xformOp:rotateXYZ = (0.0, 0.0, 103.00288)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                            def Xform "Y1"
+                            {
+                                double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                double3 xformOp:rotateXYZ = (0.0, 0.0, 84.26083)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                def Xform "Y2"
+                                {
+                                    double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                    double3 xformOp:rotateXYZ = (0.0, 0.0, -168.52166)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                    def Xform "Y3"
+                                    {
+                                        double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                        double3 xformOp:rotateXYZ = (0.0, 0.0, 84.26083)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                        def Xform "Z1"
+                                        {
+                                            double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                            double3 xformOp:rotateXYZ = (72.69249, 0.0, 0.0)
+                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                            def Xform "Z2"
+                                            {
+                                                double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                double3 xformOp:rotateXYZ = (-145.38498, 0.0, 0.0)
+                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                def Xform "Z3"
+                                                {
+                                                    double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                    double3 xformOp:rotateXYZ = (72.69249, 0.0, 0.0)
+                                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                    def Xform "At"
+                                                    {
+                                                        double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                                        uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            def Xform "FarLook"
+            {
+                def Xform "X1"
+                {
+                    double3 xformOp:translate = (0.0, 0.0, 0.0)
+                    double3 xformOp:rotateXYZ = (0.0, 0.0, 90.85947)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    def Xform "X2"
+                    {
+                        double3 xformOp:translate = (200.0, 0.0, 0.0)
+                        double3 xformOp:rotateXYZ = (0.0, 0.0, -181.71894)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                        def Xform "X3"
+                        {
+                            double3 xformOp:translate = (200.0, 0.0, 0.0)
+                            double3 xformOp:rotateXYZ = (0.0, 0.0, 90.85947)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                            def Xform "Y1"
+                            {
+                                double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                def Xform "Y2"
+                                {
+                                    double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                    double3 xformOp:rotateXYZ = (0.0, 0.0, -180.0)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                    def Xform "Y3"
+                                    {
+                                        double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                        double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                        def Xform "Z1"
+                                        {
+                                            double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                            double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                            def Xform "Z2"
+                                            {
+                                                double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                double3 xformOp:rotateXYZ = (-180.0, 0.0, 0.0)
+                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                def Xform "Z3"
+                                                {
+                                                    double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                    double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                    def Xform "At"
+                                                    {
+                                                        double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                                        uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            def Camera "Far" (
+                prepend apiSchemas = ["LunCoCameraAPI"]
+            )
+            {
+                uniform token lunco:cameraRole = "viewport"
+                uniform token lunco:cameraPose = "aimed"
+                rel lunco:cameraAim:target = </Docking/Flight/Local/FarLook/X1/X2/X3/Y1/Y2/Y3/Z1/Z2/Z3/At>
+                rel lunco:cameraAim:anchor = </Docking/Flight/Local/FarEye/X1/X2/X3/Y1/Y2/Y3/Z1/Z2/Z3/At>
+                double3 lunco:cameraAim:offset = (0, 0, 1)
+                uniform token lunco:cameraAim:offsetAxes = "anchor"
+                uniform token lunco:cameraAim:up = "anchor"
+                float focalLength = 50.0
+                float verticalAperture = 36
+                float horizontalAperture = 20.25
+                float2 clippingRange = (0.3, 100000000)
+            }
+        }
+    }
+    def Scope "Control" (
+        prepend apiSchemas = ["LunCoProgramAPI"]
+    )
+    {
+        uniform token info:implementationSource = "sourceAsset"
+        uniform asset info:sourceAsset = @../models/Docking.mo@
+        custom double parameters:ship_kg = 236000.0
+        custom double parameters:com_m = -9.0
+        double outputs:x_m
+        double outputs:y_m
+        double outputs:z_m
+        double outputs:quat_w
+        double outputs:quat_x
+        double outputs:quat_y
+        double outputs:quat_z
+        double outputs:gap_m
+        double outputs:closing_mps
+        double outputs:lateral_m
+        double outputs:lateral_mps
+        double outputs:angle_deg
+        double outputs:captured
+        double outputs:refused
+        double outputs:contact_time_s
+        double outputs:contact_closing_mps
+        double outputs:contact_lateral_m
+        double outputs:contact_lateral_mps
+        double outputs:contact_angle_deg
+        double outputs:propellant_kg
+        double outputs:pulses
+        double outputs:shortest_pulse_s
+        double outputs:toward_depot_ns
+        double outputs:jet_1
+        double outputs:jet_2
+        double outputs:jet_3
+        double outputs:jet_4
+        double outputs:jet_5
+        double outputs:jet_6
+        double outputs:jet_7
+        double outputs:jet_8
+        double outputs:jet_9
+        double outputs:jet_10
+        double outputs:jet_11
+        double outputs:jet_12
+        double outputs:jet_13
+        double outputs:jet_14
+        double outputs:jet_15
+        double outputs:jet_16
+        double outputs:jet_17
+        double outputs:jet_18
+        double outputs:jet_19
+        double outputs:jet_20
+        double outputs:jet_21
+        double outputs:jet_22
+        double outputs:jet_23
+        double outputs:jet_24
+        double outputs:jet_25
+        double outputs:jet_26
+        double outputs:jet_27
+        double outputs:jet_28
+        double outputs:jet_29
+        double outputs:jet_30
+        double outputs:jet_31
+        double outputs:jet_32
+    }
+    def Scope "Pilot" (
+        prepend apiSchemas = ["LunCoProgramAPI"]
+    )
+    {
+        uniform token info:implementationSource = "sourceAsset"
+        uniform asset info:sourceAsset = @../scripts/travel.rhai@
+    }
+}

@@ -1,0 +1,765 @@
+#usda 1.0
+(
+    defaultPrim = "Campaign"
+    doc = "Time-lapse: one tanker after the other fills the depot, until it holds what the lunar Starship needs."
+    metersPerUnit = 1.0
+    upAxis = "Y"
+)
+
+def Xform "Campaign" (
+    kind = "group"
+    prepend apiSchemas = ["LunCoEpochAPI"]
+)
+{
+    double lunco:time:epochJd = 2461396.0
+    double lunco:anchor:lat = 0.0
+    double lunco:anchor:lon = 0.0
+    double lunco:anchor:height = 400000.0
+    int lunco:anchor:body = 399
+    def DistantLight "Sun" (
+        prepend references = @lunco://lighting/sun.usda@</Sun>
+    )
+    {
+        float inputs:shadow:distance = 400
+        float lunco:shadow:firstCascadeFarBound = 60
+    }
+    def LunCoEnvironment "Environment"
+    {
+        float lunco:env:exposureEv100 = 14.6
+    }
+    def DomeLight "Fill"
+    {
+        float inputs:intensity = 900.0
+        color3f inputs:color = (0.6, 0.75, 1.0)
+    }
+    def Xform "Stars" (
+        prepend references = @lunco://components/environment/starfield_sky.usda@</StarfieldSky>
+    )
+    {
+    }
+    def "SolarSystem" (
+        prepend references = @lunco://celestial/solar_system.usda@</SolarSystem>
+    )
+    {
+    }
+    def Xform "Flight" (
+        prepend apiSchemas = ["LunCoOrbitAPI", "LunCoOrbitStateAPI"]
+    )
+    {
+        int lunco:orbit:body = 399
+        double outputs:celestial_time_s = 0.0
+        double outputs:celestial_rate = 1.0
+        double inputs:orbit_time_s.connect = </Campaign/Flight/Orbit.outputs:orbit_time_s>
+        double inputs:orbit_position_x.connect = </Campaign/Flight/Orbit.outputs:position_x>
+        double inputs:orbit_position_y.connect = </Campaign/Flight/Orbit.outputs:position_y>
+        double inputs:orbit_position_z.connect = </Campaign/Flight/Orbit.outputs:position_z>
+        double inputs:orbit_velocity_x.connect = </Campaign/Flight/Orbit.outputs:velocity_x>
+        double inputs:orbit_velocity_y.connect = </Campaign/Flight/Orbit.outputs:velocity_y>
+        double inputs:orbit_velocity_z.connect = </Campaign/Flight/Orbit.outputs:velocity_z>
+        def Scope "Orbit" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @lunco://models/LunCo/Orbits/SecularOrbit.mo@
+            custom double parameters:semi_major_axis = 6778137.0
+            custom double parameters:eccentricity = 0.0005
+            custom double parameters:inclination_deg = 30.5
+            custom double parameters:raan_deg = 40.0
+            custom double parameters:arg_periapsis_deg = 0.0
+            custom double parameters:mean_anomaly_deg = 158.0
+            custom double parameters:epoch_s = 851126400.0
+            double inputs:celestial_time_s.connect = </Campaign/Flight.outputs:celestial_time_s>
+            double outputs:orbit_time_s
+            double outputs:position_x
+            double outputs:position_y
+            double outputs:position_z
+            double outputs:velocity_x
+            double outputs:velocity_y
+            double outputs:velocity_z
+        }
+        def Scope "Frame" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @../models/OrbitFrame.mo@
+            double inputs:celestial_time_s.connect = </Campaign/Flight/Orbit.outputs:orbit_time_s>
+            double inputs:position_x.connect = </Campaign/Flight/Orbit.outputs:position_x>
+            double inputs:position_y.connect = </Campaign/Flight/Orbit.outputs:position_y>
+            double inputs:position_z.connect = </Campaign/Flight/Orbit.outputs:position_z>
+            double inputs:velocity_x.connect = </Campaign/Flight/Orbit.outputs:velocity_x>
+            double inputs:velocity_y.connect = </Campaign/Flight/Orbit.outputs:velocity_y>
+            double inputs:velocity_z.connect = </Campaign/Flight/Orbit.outputs:velocity_z>
+            double outputs:up_x
+            double outputs:up_y
+            double outputs:up_z
+            double outputs:along_x
+            double outputs:along_y
+            double outputs:along_z
+            double outputs:height_km
+            double outputs:speed_kmh
+            double outputs:orbit_rate
+        }
+        def Xform "Local"
+        {
+            double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
+            uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+            def Xform "Depot" (
+                prepend references = @../components/depot.usda@</Depot>
+            )
+            {
+                def Xform "PodU1" (
+                    prepend references = @../components/pod_upper.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (3.16784, 14.0, 3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -45.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+                def Xform "PodU2" (
+                    prepend references = @../components/pod_upper.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (-3.16784, 14.0, 3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -135.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+                def Xform "PodU3" (
+                    prepend references = @../components/pod_upper.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (-3.16784, 14.0, -3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -225.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+                def Xform "PodU4" (
+                    prepend references = @../components/pod_upper.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (3.16784, 14.0, -3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -315.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+                def Xform "PodL1" (
+                    prepend references = @../components/pod_lower.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (3.16784, -15.0, 3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -45.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+                def Xform "PodL2" (
+                    prepend references = @../components/pod_lower.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (-3.16784, -15.0, 3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -135.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+                def Xform "PodL3" (
+                    prepend references = @../components/pod_lower.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (-3.16784, -15.0, -3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -225.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+                def Xform "PodL4" (
+                    prepend references = @../components/pod_lower.usda@</Pod>
+                )
+                {
+                    double3 xformOp:translate = (3.16784, -15.0, -3.16784)
+                    double3 xformOp:rotateXYZ = (0.0, -315.0, 0.0)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                }
+            }
+            def Xform "Ship"
+            {
+                def Xform "X1"
+                {
+                    double3 xformOp:translate = (0.0, 0.0, 0.0)
+                    double3 xformOp:rotateXYZ = (0.0, 0.0, 91.41822)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    def Xform "X2"
+                    {
+                        double3 xformOp:translate = (200.0, 0.0, 0.0)
+                        double3 xformOp:rotateXYZ = (0.0, 0.0, -182.83643)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                        def Xform "X3"
+                        {
+                            double3 xformOp:translate = (200.0, 0.0, 0.0)
+                            double3 xformOp:rotateXYZ = (0.0, 0.0, 91.41822)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                            def Xform "Y1"
+                            {
+                                double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                def Xform "Y2"
+                                {
+                                    double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                    double3 xformOp:rotateXYZ = (0.0, 0.0, -180.0)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                    def Xform "Y3"
+                                    {
+                                        double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                        double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                        def Xform "Z1"
+                                        {
+                                            double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                            double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                            def Xform "Z2"
+                                            {
+                                                double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                double3 xformOp:rotateXYZ = (-180.0, 0.0, 0.0)
+                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                def Xform "Z3"
+                                                {
+                                                    double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                    double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                    def Xform "Hull"
+                                                    {
+                                                        double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                                        double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
+                                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                        def Xform "Shape" (
+                                                            prepend references = @twin://starship/sim/components/ship.usda@</Ship>
+                                                        )
+                                                        {
+                                                            double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                                            double3 xformOp:rotateXYZ = (0.0, 90.0, 0.0)
+                                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                        }
+                                                        def Xform "PodU1" (
+                                                            prepend references = @../components/pod_upper.usda@</Pod>
+                                                        )
+                                                        {
+                                                            double3 xformOp:translate = (3.16784, 14.0, 3.16784)
+                                                            double3 xformOp:rotateXYZ = (0.0, -45.0, 0.0)
+                                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                        }
+                                                        def Xform "PodU2" (
+                                                            prepend references = @../components/pod_upper.usda@</Pod>
+                                                        )
+                                                        {
+                                                            double3 xformOp:translate = (-3.16784, 14.0, 3.16784)
+                                                            double3 xformOp:rotateXYZ = (0.0, -135.0, 0.0)
+                                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                        }
+                                                        def Xform "PodU3" (
+                                                            prepend references = @../components/pod_upper.usda@</Pod>
+                                                        )
+                                                        {
+                                                            double3 xformOp:translate = (-3.16784, 14.0, -3.16784)
+                                                            double3 xformOp:rotateXYZ = (0.0, -225.0, 0.0)
+                                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                        }
+                                                        def Xform "PodU4" (
+                                                            prepend references = @../components/pod_upper.usda@</Pod>
+                                                        )
+                                                        {
+                                                            double3 xformOp:translate = (3.16784, 14.0, -3.16784)
+                                                            double3 xformOp:rotateXYZ = (0.0, -315.0, 0.0)
+                                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                        }
+                                                        def Xform "PodL1" (
+                                                            prepend references = @../components/pod_lower.usda@</Pod>
+                                                        )
+                                                        {
+                                                            double3 xformOp:translate = (3.16784, -15.0, 3.16784)
+                                                            double3 xformOp:rotateXYZ = (0.0, -45.0, 0.0)
+                                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                        }
+                                                        def Xform "PodL2" (
+                                                            prepend references = @../components/pod_lower.usda@</Pod>
+                                                        )
+                                                        {
+                                                            double3 xformOp:translate = (-3.16784, -15.0, 3.16784)
+                                                            double3 xformOp:rotateXYZ = (0.0, -135.0, 0.0)
+                                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                        }
+                                                        def Xform "PodL3" (
+                                                            prepend references = @../components/pod_lower.usda@</Pod>
+                                                        )
+                                                        {
+                                                            double3 xformOp:translate = (-3.16784, -15.0, -3.16784)
+                                                            double3 xformOp:rotateXYZ = (0.0, -225.0, 0.0)
+                                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                        }
+                                                        def Xform "PodL4" (
+                                                            prepend references = @../components/pod_lower.usda@</Pod>
+                                                        )
+                                                        {
+                                                            double3 xformOp:translate = (3.16784, -15.0, -3.16784)
+                                                            double3 xformOp:rotateXYZ = (0.0, -315.0, 0.0)
+                                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            def Xform "MainEye"
+            {
+                def Xform "X1"
+                {
+                    double3 xformOp:translate = (0.0, 0.0, 0.0)
+                    double3 xformOp:rotateXYZ = (0.0, 0.0, 93.72685)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    def Xform "X2"
+                    {
+                        double3 xformOp:translate = (200.0, 0.0, 0.0)
+                        double3 xformOp:rotateXYZ = (0.0, 0.0, -187.45371)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                        def Xform "X3"
+                        {
+                            double3 xformOp:translate = (200.0, 0.0, 0.0)
+                            double3 xformOp:rotateXYZ = (0.0, 0.0, 93.72685)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                            def Xform "Y1"
+                            {
+                                double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                double3 xformOp:rotateXYZ = (0.0, 0.0, 88.71074)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                def Xform "Y2"
+                                {
+                                    double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                    double3 xformOp:rotateXYZ = (0.0, 0.0, -177.42147)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                    def Xform "Y3"
+                                    {
+                                        double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                        double3 xformOp:rotateXYZ = (0.0, 0.0, 88.71074)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                        def Xform "Z1"
+                                        {
+                                            double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                            double3 xformOp:rotateXYZ = (80.64796, 0.0, 0.0)
+                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                            def Xform "Z2"
+                                            {
+                                                double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                double3 xformOp:rotateXYZ = (-161.29593, 0.0, 0.0)
+                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                def Xform "Z3"
+                                                {
+                                                    double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                    double3 xformOp:rotateXYZ = (80.64796, 0.0, 0.0)
+                                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                    def Xform "At"
+                                                    {
+                                                        double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                                        uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            def Xform "MainLook"
+            {
+                def Xform "X1"
+                {
+                    double3 xformOp:translate = (0.0, 0.0, 0.0)
+                    double3 xformOp:rotateXYZ = (0.0, 0.0, 90.85947)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    def Xform "X2"
+                    {
+                        double3 xformOp:translate = (200.0, 0.0, 0.0)
+                        double3 xformOp:rotateXYZ = (0.0, 0.0, -181.71894)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                        def Xform "X3"
+                        {
+                            double3 xformOp:translate = (200.0, 0.0, 0.0)
+                            double3 xformOp:rotateXYZ = (0.0, 0.0, 90.85947)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                            def Xform "Y1"
+                            {
+                                double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                double3 xformOp:rotateXYZ = (0.0, 0.0, 89.57028)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                def Xform "Y2"
+                                {
+                                    double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                    double3 xformOp:rotateXYZ = (0.0, 0.0, -179.14056)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                    def Xform "Y3"
+                                    {
+                                        double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                        double3 xformOp:rotateXYZ = (0.0, 0.0, 89.57028)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                        def Xform "Z1"
+                                        {
+                                            double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                            double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                            def Xform "Z2"
+                                            {
+                                                double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                double3 xformOp:rotateXYZ = (-180.0, 0.0, 0.0)
+                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                def Xform "Z3"
+                                                {
+                                                    double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                    double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                    def Xform "At"
+                                                    {
+                                                        double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                                        uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            def Camera "Main" (
+                prepend apiSchemas = ["LunCoCameraAPI"]
+            )
+            {
+                uniform token lunco:cameraRole = "viewport"
+                uniform token lunco:cameraPose = "aimed"
+                rel lunco:cameraAim:target = </Campaign/Flight/Local/MainLook/X1/X2/X3/Y1/Y2/Y3/Z1/Z2/Z3/At>
+                rel lunco:cameraAim:anchor = </Campaign/Flight/Local/MainEye/X1/X2/X3/Y1/Y2/Y3/Z1/Z2/Z3/At>
+                double3 lunco:cameraAim:offset = (0, 0, 1)
+                uniform token lunco:cameraAim:offsetAxes = "anchor"
+                uniform token lunco:cameraAim:up = "anchor"
+                float focalLength = 40.0
+                float verticalAperture = 36
+                float horizontalAperture = 20.25
+                float2 clippingRange = (0.3, 100000000)
+            }
+            def Xform "SideEye"
+            {
+                def Xform "X1"
+                {
+                    double3 xformOp:translate = (0.0, 0.0, 0.0)
+                    double3 xformOp:rotateXYZ = (0.0, 0.0, 90.71622)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    def Xform "X2"
+                    {
+                        double3 xformOp:translate = (200.0, 0.0, 0.0)
+                        double3 xformOp:rotateXYZ = (0.0, 0.0, -181.43243)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                        def Xform "X3"
+                        {
+                            double3 xformOp:translate = (200.0, 0.0, 0.0)
+                            double3 xformOp:rotateXYZ = (0.0, 0.0, 90.71622)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                            def Xform "Y1"
+                            {
+                                double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                double3 xformOp:rotateXYZ = (0.0, 0.0, 90.28648)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                def Xform "Y2"
+                                {
+                                    double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                    double3 xformOp:rotateXYZ = (0.0, 0.0, -180.57296)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                    def Xform "Y3"
+                                    {
+                                        double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                        double3 xformOp:rotateXYZ = (0.0, 0.0, 90.28648)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                        def Xform "Z1"
+                                        {
+                                            double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                            double3 xformOp:rotateXYZ = (85.26772, 0.0, 0.0)
+                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                            def Xform "Z2"
+                                            {
+                                                double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                double3 xformOp:rotateXYZ = (-170.53544, 0.0, 0.0)
+                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                def Xform "Z3"
+                                                {
+                                                    double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                    double3 xformOp:rotateXYZ = (85.26772, 0.0, 0.0)
+                                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                    def Xform "At"
+                                                    {
+                                                        double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                                        uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            def Xform "SideLook"
+            {
+                def Xform "X1"
+                {
+                    double3 xformOp:translate = (0.0, 0.0, 0.0)
+                    double3 xformOp:rotateXYZ = (0.0, 0.0, 90.71622)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    def Xform "X2"
+                    {
+                        double3 xformOp:translate = (200.0, 0.0, 0.0)
+                        double3 xformOp:rotateXYZ = (0.0, 0.0, -181.43243)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                        def Xform "X3"
+                        {
+                            double3 xformOp:translate = (200.0, 0.0, 0.0)
+                            double3 xformOp:rotateXYZ = (0.0, 0.0, 90.71622)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                            def Xform "Y1"
+                            {
+                                double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                double3 xformOp:rotateXYZ = (0.0, 0.0, 90.71622)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                def Xform "Y2"
+                                {
+                                    double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                    double3 xformOp:rotateXYZ = (0.0, 0.0, -181.43243)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                    def Xform "Y3"
+                                    {
+                                        double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                        double3 xformOp:rotateXYZ = (0.0, 0.0, 90.71622)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                        def Xform "Z1"
+                                        {
+                                            double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                            double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                            def Xform "Z2"
+                                            {
+                                                double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                double3 xformOp:rotateXYZ = (-180.0, 0.0, 0.0)
+                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                def Xform "Z3"
+                                                {
+                                                    double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                    double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                    def Xform "At"
+                                                    {
+                                                        double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                                        uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            def Camera "Side" (
+                prepend apiSchemas = ["LunCoCameraAPI"]
+            )
+            {
+                uniform token lunco:cameraRole = "viewport"
+                uniform token lunco:cameraPose = "aimed"
+                rel lunco:cameraAim:target = </Campaign/Flight/Local/SideLook/X1/X2/X3/Y1/Y2/Y3/Z1/Z2/Z3/At>
+                rel lunco:cameraAim:anchor = </Campaign/Flight/Local/SideEye/X1/X2/X3/Y1/Y2/Y3/Z1/Z2/Z3/At>
+                double3 lunco:cameraAim:offset = (0, 0, 1)
+                uniform token lunco:cameraAim:offsetAxes = "anchor"
+                uniform token lunco:cameraAim:up = "anchor"
+                float focalLength = 35.0
+                float verticalAperture = 36
+                float horizontalAperture = 20.25
+                float2 clippingRange = (0.3, 100000000)
+            }
+            def Xform "FarEye"
+            {
+                def Xform "X1"
+                {
+                    double3 xformOp:translate = (0.0, 0.0, 0.0)
+                    double3 xformOp:rotateXYZ = (0.0, 0.0, 103.00288)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    def Xform "X2"
+                    {
+                        double3 xformOp:translate = (200.0, 0.0, 0.0)
+                        double3 xformOp:rotateXYZ = (0.0, 0.0, -206.00576)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                        def Xform "X3"
+                        {
+                            double3 xformOp:translate = (200.0, 0.0, 0.0)
+                            double3 xformOp:rotateXYZ = (0.0, 0.0, 103.00288)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                            def Xform "Y1"
+                            {
+                                double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                double3 xformOp:rotateXYZ = (0.0, 0.0, 84.26083)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                def Xform "Y2"
+                                {
+                                    double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                    double3 xformOp:rotateXYZ = (0.0, 0.0, -168.52166)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                    def Xform "Y3"
+                                    {
+                                        double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                        double3 xformOp:rotateXYZ = (0.0, 0.0, 84.26083)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                        def Xform "Z1"
+                                        {
+                                            double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                            double3 xformOp:rotateXYZ = (72.69249, 0.0, 0.0)
+                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                            def Xform "Z2"
+                                            {
+                                                double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                double3 xformOp:rotateXYZ = (-145.38498, 0.0, 0.0)
+                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                def Xform "Z3"
+                                                {
+                                                    double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                    double3 xformOp:rotateXYZ = (72.69249, 0.0, 0.0)
+                                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                    def Xform "At"
+                                                    {
+                                                        double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                                        uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            def Xform "FarLook"
+            {
+                def Xform "X1"
+                {
+                    double3 xformOp:translate = (0.0, 0.0, 0.0)
+                    double3 xformOp:rotateXYZ = (0.0, 0.0, 90.85947)
+                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                    def Xform "X2"
+                    {
+                        double3 xformOp:translate = (200.0, 0.0, 0.0)
+                        double3 xformOp:rotateXYZ = (0.0, 0.0, -181.71894)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                        def Xform "X3"
+                        {
+                            double3 xformOp:translate = (200.0, 0.0, 0.0)
+                            double3 xformOp:rotateXYZ = (0.0, 0.0, 90.85947)
+                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                            def Xform "Y1"
+                            {
+                                double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
+                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                def Xform "Y2"
+                                {
+                                    double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                    double3 xformOp:rotateXYZ = (0.0, 0.0, -180.0)
+                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                    def Xform "Y3"
+                                    {
+                                        double3 xformOp:translate = (0.0, 200.0, 0.0)
+                                        double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
+                                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                        def Xform "Z1"
+                                        {
+                                            double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                            double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                            def Xform "Z2"
+                                            {
+                                                double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                double3 xformOp:rotateXYZ = (-180.0, 0.0, 0.0)
+                                                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                def Xform "Z3"
+                                                {
+                                                    double3 xformOp:translate = (0.0, 0.0, 200.0)
+                                                    double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
+                                                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                                                    def Xform "At"
+                                                    {
+                                                        double3 xformOp:translate = (0.0, 0.0, 0.0)
+                                                        uniform token[] xformOpOrder = ["xformOp:translate"]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            def Camera "Far" (
+                prepend apiSchemas = ["LunCoCameraAPI"]
+            )
+            {
+                uniform token lunco:cameraRole = "viewport"
+                uniform token lunco:cameraPose = "aimed"
+                rel lunco:cameraAim:target = </Campaign/Flight/Local/FarLook/X1/X2/X3/Y1/Y2/Y3/Z1/Z2/Z3/At>
+                rel lunco:cameraAim:anchor = </Campaign/Flight/Local/FarEye/X1/X2/X3/Y1/Y2/Y3/Z1/Z2/Z3/At>
+                double3 lunco:cameraAim:offset = (0, 0, 1)
+                uniform token lunco:cameraAim:offsetAxes = "anchor"
+                uniform token lunco:cameraAim:up = "anchor"
+                float focalLength = 50.0
+                float verticalAperture = 36
+                float horizontalAperture = 20.25
+                float2 clippingRange = (0.3, 100000000)
+            }
+        }
+    }
+    def Scope "Tankers" (
+        prepend apiSchemas = ["LunCoProgramAPI"]
+    )
+    {
+        uniform token info:implementationSource = "sourceAsset"
+        uniform asset info:sourceAsset = @../models/Campaign.mo@
+        double outputs:dv_mps
+        double outputs:mission_kg
+        double outputs:need_kg
+        double outputs:need_t
+        double outputs:day
+        double outputs:flights
+        double outputs:ready
+        double outputs:ready_day
+        double outputs:depot_kg
+        double outputs:depot_t
+        double outputs:depot_percent
+        double outputs:boiled_kg
+        double outputs:phase
+        double outputs:ship_x_m
+        double outputs:ship_y_m
+        double outputs:ship_z_m
+        double outputs:launches
+    }
+    def Scope "Pilot" (
+        prepend apiSchemas = ["LunCoProgramAPI"]
+    )
+    {
+        uniform token info:implementationSource = "sourceAsset"
+        uniform asset info:sourceAsset = @../scripts/travel.rhai@
+    }
+}

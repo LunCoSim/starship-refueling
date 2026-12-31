@@ -1,0 +1,44 @@
+#usda 1.0
+(
+    defaultPrim = "ThrusterGas"
+    doc = "Gas of one attitude thruster in vacuum. It leaves the origin along -Y. Connect Bounds.inputs:level to how far the valve is open."
+    metersPerUnit = 1.0
+    upAxis = "Y"
+)
+
+def Xform "ThrusterGas"
+{
+    def Scope "Looks"
+    {
+        def Material "Look"
+        {
+            token outputs:volume.connect = </ThrusterGas/Looks/Look/Shader.outputs:volume>
+            def Shader "Shader"
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                uniform asset info:wesl:sourceAsset = @../shaders/thruster_gas.wesl@
+                float inputs:bound_m = 5.0
+                float inputs:length_m = 13.0
+                float inputs:nozzle_m = 0.16
+                float inputs:spread = 5.0
+                float inputs:level = 0.0
+                token outputs:volume
+            }
+        }
+    }
+    def Cylinder "Bounds" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "Y"
+        double radius = 5.0
+        double height = 13.0
+        float3[] extent = [(-5.0, -6.5, -5.0), (5.0, 6.5, 5.0)]
+        double3 xformOp:translate = (0.0, -6.5, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        uniform token purpose = "render"
+        bool primvars:doNotCastShadows = true
+        rel material:binding = </ThrusterGas/Looks/Look>
+        custom double inputs:level = 0.0
+    }
+}

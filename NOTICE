@@ -1,0 +1,9 @@
+Starship Refueling twin
+Copyright 2026 LunCo and contributors. Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The ships, the booster, the tower and the launch come from LunCo's twins "starship" and "lunar-starship" (Apache-2.0),
+which this twin downloads and does not contain; their NOTICE files name the sources of map data and ground pictures.
+sim/components/{lander,tanker}_cut.usda reuse parts of lunar-starship's shape. tools/build_scenes.py uses its tools.
+
+This is an independent study by LunCo. It is not affiliated with or endorsed by SpaceX or NASA. Starship, Super Heavy
+and Raptor are names used by SpaceX. The depot, the docking gear and the lunar ship's design are guesses.

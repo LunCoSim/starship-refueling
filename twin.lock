@@ -1,0 +1,14 @@
+# Written by `luncosim twin fetch`. Keep it in version control.
+format = 1
+
+[[source]]
+git = "https://github.com/LunCoSim/lunar-starship"
+branch = "refueling"
+commit = "80e6de2b8d6aff927409579b68d529372b8ca48b"
+hash = "bafkreidgt5jofnrrxxihycl7v7qmyshmz4capacamglflqloxlh6jpuq34"
+
+[[source]]
+git = "https://github.com/LunCoSim/starship"
+branch = "refueling"
+commit = "44eb947b2eb92646ef14ddb3fa7db7024fb405d9"
+hash = "bafkreidjdlrlggjrwgs7ko3kuzl6xkxepun6yp3mvmvra34noggzu23hha"

@@ -1,0 +1,73 @@
+# The model
+
+## What is simulated
+
+| Model | Computes |
+|---|---|
+| `Docking.mo` | A rigid ship near a depot in orbit: relative motion with the orbit's tide and turn, attitude, 32 thrusters that are open or shut, a flight computer at 60 Hz that picks them every 0.4 s, contact, latches |
+| `Transfer.mo` | Liquid falls to the bottom under a settling push of a ten-thousandth of a g, waves die down, valves open, pressure drives oxygen and methane through two lines, cooling the lines costs 1 t |
+| `Campaign.mo` | Rocket equation for the mission, then the depot tanker by tanker with boil-off |
+| `Departure.mo` | Three vacuum engines, falling mass, a point-mass orbit until it reaches the Moon's distance |
+| Starship twin | Liftoff to orbit. With 1078 t of propellant the lunar ship weighs what the other ship weighs there, 1203 t, so the flight is the same |
+
+## Results
+
+| Quantity | Value |
+|---|---|
+| Touch of the tanker | 0.073 m/s, 3.4 cm off centre, 0.8 degrees askew |
+| Thruster propellant for the last 24 m | 94 kg in 486 pulses |
+| 100 t from ship to ship | 9 minutes, 184 kg to settle it |
+| Propellant left when the lunar ship reaches orbit | 74.8 t |
+| Propellant for the mission | 1376 t, for 9262 m/s |
+| Tankers | 14, one every 14 days |
+| Burn to the Moon | 391 s, 3101 m/s, 528 t left |
+
+The tests check these against limits in `requirements/refueling.sysml`; the tanker count and the burn are also
+calculated a second time without the model. OpenModelica gives the same docking, transfer and count.
+
+## How sure is the count
+
+It is a sum of assumptions, and close to a step: the depot has 27 t more than it needs after tanker 14.
+
+| Change | Tankers |
+|---|---|
+| Nothing | 14 |
+| Ship and depot reach orbit with 50 t left, or less | 15 |
+| A tanker brings 80 t | 18 |
+| A tanker brings 120 t | 12 |
+| A tanker brings 150 t | 9 |
+| No boil-off | 13 |
+| Boil-off 0.3 % a day | 18 |
+| A tanker every 5 days | 13 |
+| Ship weighs 100 t empty / 140 t | 12 / 17 |
+
+**The 100 t of a tanker does not follow from the flight in this twin.** That flight puts 199.8 t into orbit in all,
+ship included. A 120 t tanker would then bring some 80 t and could not come back. The 100 t is the lower end of what
+has been published, and asks for fuller tanks or a better ship than the flight that the Starship twin was fitted to.
+
+## Assumptions
+
+- Lunar ship 120 t empty, 5 t of crew and cargo; specific impulse 380 s.
+- Speed changes: 3150 m/s to the Moon, 430 into the halo orbit, 2750 down, 2750 up, and 2 % more. Boil-off of the
+  lunar ship on its way, and the wait in the halo orbit, are left out: both would ask for more.
+- The depot reaches orbit with as much propellant as the lunar ship, 74.8 t.
+- 1 t lost in each transfer, 0.1 % of the depot's propellant boils off each day, a tanker every 14 days.
+- Thrusters: number, places and specific impulse (280 s). Size and shortest pulse are the Space Shuttle's.
+- Thrusters that would blow at the depot are shut within 30 m, except for short pulses that stop a roll.
+- Lines 25 cm wide, 3.0 bar against 1.5 bar. Settling push 0.001 m/s2.
+- Shape of the depot, its solar wings, and the docking gear of all ships.
+
+## Only drawn
+
+- Colours: oxygen blue and methane amber, so that they can be told apart. Real liquid methane is clear.
+- Drops that float before the liquid settles, its waves, and the bright pieces that run along the lines. They follow
+  the model's numbers for how far the liquid has fallen, how much it still sloshes and how far the valve is open.
+- Gas of the thrusters and engines: shape by eye, brightness from how far the valve is open.
+- Tanks, frames and lines inside the ships that are cut open.
+- The tankers' coming and going in the time-lapse. The numbers beside it are the model's.
+- Light of the engines on the hull.
+
+## Left out
+
+Sloshing that pushes the ships, bending, gas pressure in the tanks over time, heat, the push of thruster gas on the
+depot (its impulse is counted), rendezvous before the last 24 m, and the flights of the tankers back to Earth.

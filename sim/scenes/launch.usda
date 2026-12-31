@@ -1,0 +1,75 @@
+#usda 1.0
+(
+    defaultPrim = "Launch"
+    doc = "The lunar Starship lifts off on Super Heavy."
+    metersPerUnit = 1.0
+    upAxis = "Y"
+)
+
+def Xform "Launch" (
+    prepend references = @twin://starship/sim/scenes/launch.usda@
+)
+{
+    over "ShipFlight"
+    {
+        custom double parameters:dry_kg = 120000
+        custom double parameters:payload_kg = 5000
+        custom double parameters:propellant_start_kg = 1078388.1
+    }
+    over "Rig"
+    {
+        over "Stack"
+        {
+            over "Ship"
+            {
+                over "Body"
+                {
+                    over "Shape"
+                    {
+                        token visibility = "invisible"
+                    }
+                    def Xform "Lander" (
+                        prepend references = @twin://lunar-starship/sim/components/ship_stowed.usda@</Ship>
+                    )
+                    {
+                        double3 xformOp:translate = (0.0, -4.0, 0.0)
+                        double3 xformOp:rotateXYZ = (0.0, 90.0, 0.0)
+                        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+                        over "Thrusters"
+                        {
+                            token visibility = "invisible"
+                        }
+                    }
+                }
+            }
+        }
+    }
+    def Camera "Low" (
+        prepend apiSchemas = ["LunCoCameraAPI"]
+    )
+    {
+        float focalLength = 30
+        float2 clippingRange = (0.5, 200000)
+        float exposure:fStop = 11
+        float exposure:iso = 100
+        float exposure:responsivity = 1
+        float exposure:time = 0.004
+        double3 lunco:cameraLookAt = (0.0, 78.0, 0.0)
+        double3 xformOp:translate = (118.0, 6.0, 205.0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+    def Camera "Face" (
+        prepend apiSchemas = ["LunCoCameraAPI"]
+    )
+    {
+        float focalLength = 60
+        float2 clippingRange = (0.5, 200000)
+        float exposure:fStop = 11
+        float exposure:iso = 100
+        float exposure:responsivity = 1
+        float exposure:time = 0.004
+        double3 lunco:cameraLookAt = (0.0, 92.0, 0.0)
+        double3 xformOp:translate = (150.0, 70.0, 250.0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}

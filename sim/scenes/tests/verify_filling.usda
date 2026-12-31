@@ -1,0 +1,23 @@
+#usda 1.0
+(
+    defaultPrim = "Filling"
+    doc = "filling.usda with a script that judges it."
+    metersPerUnit = 1.0
+    upAxis = "Y"
+)
+
+def Xform "Filling" (
+    prepend references = @../filling.usda@
+)
+{
+    def Scope "Verification"
+    {
+        def Scope "Observer" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @../../scripts/tests/verify_filling.rhai@
+        }
+    }
+}

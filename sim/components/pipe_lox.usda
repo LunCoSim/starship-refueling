@@ -1,0 +1,41 @@
+#usda 1.0
+(
+    defaultPrim = "PipeLox"
+    doc = "A straight piece of a propellant line, along which the flow is shown from -Y to +Y."
+    metersPerUnit = 1.0
+    upAxis = "Y"
+)
+
+def Xform "PipeLox"
+{
+    def Scope "Looks"
+    {
+        def Material "Look"
+        {
+            token outputs:surface.connect = </PipeLox/Looks/Look/Shader.outputs:surface>
+            def Shader "Shader"
+            {
+                uniform token info:implementationSource = "sourceAsset"
+                uniform asset info:wesl:sourceAsset = @../shaders/flow_line.wesl@
+                color3f inputs:color = (0.1, 0.36, 0.95)
+                float inputs:flow = 0.0
+                float inputs:shift_m = 0.0
+                token outputs:surface
+            }
+        }
+    }
+    def Cylinder "Bounds" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        uniform token axis = "Y"
+        double radius = 0.17
+        double height = 2.0
+        float3[] extent = [(-0.17, -1.0, -0.17), (0.17, 1.0, 0.17)]
+        double3 xformOp:translate = (0.0, 0.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        rel material:binding = </PipeLox/Looks/Look>
+        custom double inputs:flow = 0.0
+        custom double inputs:shift_m = 0.0
+    }
+}

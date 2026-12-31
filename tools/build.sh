@@ -1,0 +1,8 @@
+#!/bin/sh
+# Generate every USD layer with a LunCoSim of its own: LUNCOSIM=/path/to/luncosim tools/build.sh [part of a layer's path, comma-separated]
+set -e
+cd "$(dirname "$0")/.."; port=${PORT:-$(python3 -c "import socket; s=socket.socket(); s.bind((\"127.0.0.1\", 0)); print(s.getsockname()[1])")}; log=$(mktemp)
+"${LUNCOSIM:-luncosim}" --no-ui --api "$port" > "$log" 2>&1 & pid=$!
+trap 'kill $pid 2>/dev/null; rm -f "$log"' EXIT
+for _ in $(seq 120); do curl -sf -o /dev/null "http://127.0.0.1:$port/api/ready" && break; sleep 1; done
+python3 tools/build_scenes.py --api "$port" --only "${1:-}"
