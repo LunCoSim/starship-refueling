@@ -18,7 +18,7 @@ it lifts off on Super Heavy, tankers fill a depot, the ship docks, takes the pro
 
 ```sh
 git clone https://github.com/LunCoSim/starship-refueling && cd starship-refueling
-luncosim twin fetch --yes          # downloads the Starship and Lunar Starship twins
+luncosim twin fetch --yes --no-data   # the Starship and Lunar Starship twins, without their terrain
 luncosim .                         # or: luncosim --scene sim/scenes/transfer.usda
 ```
 
