@@ -234,7 +234,7 @@ def camera(name, eye, look, focal=35.0):
     return (slide(name + "Eye", (eye[0], eye[1], eye[2]-1), prim("Xform", "At", xform((0, 0, 0)))) + slide(name + "Look", look, prim("Xform", "At", xform((0, 0, 0)))) + prim("Camera", name,
         f'uniform token lunco:cameraRole = "viewport"\nuniform token lunco:cameraPose = "aimed"\nrel lunco:cameraAim:target = <{{local}}/{name}Look/{END}/At>\nrel lunco:cameraAim:anchor = <{{local}}/{name}Eye/{END}/At>\ndouble3 lunco:cameraAim:offset = (0, 0, 1)\nuniform token lunco:cameraAim:offsetAxes = "anchor"\nuniform token lunco:cameraAim:up = "anchor"\n'
         f"float focalLength = {num(focal)}\nfloat verticalAperture = 36\nfloat horizontalAperture = 20.25\nfloat2 clippingRange = (0.3, 100000000)\n", ["LunCoCameraAPI"]))
-def orbiting(name, inside, doc, scripts, orbit=None, anomaly=158.0, more="", node=80.0, exposure=14.3, fill=900.0, epoch=EPOCH):
+def orbiting(name, inside, doc, scripts, orbit=None, anomaly=158.0, more="", node=80.0, exposure=14.3, fill=900.0, epoch=EPOCH, air=True):
     """A scene that flies round the Earth with `inside`, which stands in the travelling frame."""
     W = "/" + name; F = f"{W}/Flight"; O = f"{F}/Orbit"
     if orbit is None: orbit = program("Orbit", "lunco://models/LunCo/Orbits/SecularOrbit.mo", dict(semi_major_axis=6778137.0, eccentricity=0.0005, inclination_deg=30.5, raan_deg=node, arg_periapsis_deg=0.0, mean_anomaly_deg=anomaly, epoch_s=(epoch - 2451545.0)*86400), {"celestial_time_s": F + ".outputs:celestial_time_s"})
@@ -247,7 +247,8 @@ def orbiting(name, inside, doc, scripts, orbit=None, anomaly=158.0, more="", nod
     fly += orbit + program("Frame", "OrbitFrame", None, {"celestial_time_s": O + ".outputs:orbit_time_s"} | state)
     b += prim("Xform", "Flight", fly + prim("Xform", "Local", xform(None, (0, 0, 0)) + inside.replace("{local}", F + "/Local")), ["LunCoOrbitAPI", "LunCoOrbitStateAPI"])
     b += more + "".join(script(n, f) for n, f in scripts)
-    text = layer(name, prim("Xform", name, b, ["LunCoEpochAPI"], meta=['kind = "group"']), doc)
+    if not air: b = "bool lunco:atmosphere:enabled = false\n" + b          # a map without haze
+    text = layer(name, prim("Xform", name, b, ["LunCoEpochAPI"] + ([] if air else ["LunCoAnchorAPI", "LunCoAtmosphereAPI"]), meta=['kind = "group"']), doc)
     return ours(text)
 
 def ship(kind, jets=None, level=None, at=(-LATCHED, 0, 0)):
@@ -363,16 +364,21 @@ def chase():
     b += trail("Climb", rise, 0, way, 20000, ORANGE, mine, 60) + trail("Waiting", lambda q: r1, way, way + 2*pi, 20000, ORANGE, mine).replace(f"float inputs:to_rad = {num(way + 2*pi)}", f"float inputs:to_rad = {num(leave)}")
     b += trail("Up", lambda q: a*(1-e*e)/(1 + e*math.cos(q - leave)), leave, leave + pi, 20000, ORANGE, mine, 200)
     b += dot("DepotDot", 95000, WHITE) + dot("TankerDot", 80000, ORANGE)
-    epoch = EPOCH + 0.40; sidereal = (280.46061837 + 360.98564736629*(epoch - 2451545.0)) % 360; node, place = through(sidereal - 97.156, 25.997)
-    return mapped("Chase", b, (0, 1.95e7, 1.25e7), (0, 0.9e6, 0), 31, "Map: a tanker leaves Texas, waits in a low orbit and climbs to the depot.", program("Flow", "Chase", dict(pace=1200)), exposure=15.0, fill=300.0, node=node, anomaly=place, epoch=epoch)
+    epoch = 2461213.27          # 21 June 2026, noon in Texas: half a year of tankers before the Moon flight
+    sidereal = (280.46061837 + 360.98564736629*(epoch - 2451545.0)) % 360; node, place = through(sidereal - 97.156, 25.997)
+    return mapped("Chase", b, (0, 6.0e6, -2.67e7), (0, 0, 0), 31, "Map: a tanker leaves Texas, waits in a low orbit and climbs to the depot.", program("Flow", "Chase", dict(pace=1200)), exposure=13.6, fill=900.0, air=False, node=node, anomaly=place, epoch=epoch)
 ARRIVE = 2461405.2        # 30 December 2026: the Moon is half lit
+REACH = 395.0e6           # m: the far end of the ellipse. A little beyond the Moon, so that the way takes four days
 def coast():
-    m = "/Coast/Flow.outputs:"; ra, dec, far = moon(ARRIVE); node, place = through(ra + 180, -dec); a = (EARTH+far)/2; e = (far-EARTH)/(far+EARTH)
-    eye = (1.4e7, -far - 3.2e7, -1.6e7); reach = lambda q: a*(1-e*e)/(1 + e*math.cos(q))
+    """The Moon stands at the angle `met` of the ellipse; eye and aim are given for a Moon at -y and turned to it."""
+    m = "/Coast/Flow.outputs:"; ra, dec, far = moon(ARRIVE); a = (EARTH+REACH)/2; e = (REACH-EARTH)/(REACH+EARTH); reach = lambda q: a*(1-e*e)/(1 + e*math.cos(q))
+    met = math.acos((a*(1-e*e)/far - 1)/e); node, place = through(ra + 180, -dec); place = (place + 180 - math.degrees(met)) % 360
+    turned = lambda x, y, z: (x*math.cos(met-math.pi) + y*math.sin(met-math.pi), y*math.cos(met-math.pi) - x*math.sin(met-math.pi), z)
+    eye = turned(1.4e7, -far - 3.2e7, -1.6e7)
     wide = lambda q: 0.0011*math.dist(eye, (reach(q)*math.sin(q), reach(q)*math.cos(q), 0))         # as wide in the picture near and far
-    b = trail("Way", reach, 0, math.pi*0.9999, wide, ORANGE, {"head": m + "ship_rad", "tail": m + "tail_rad"}, 1600, faint=0.012)
+    b = trail("Way", reach, 0, math.acos((a*(1-e*e)/(far - 2.5e6) - 1)/e), wide, ORANGE, {"head": m + "ship_rad", "tail": m + "tail_rad"}, 1600, faint=0.05)
     b += dot("ShipDot", 420000, ORANGE)
-    return mapped("Coast", b, eye, (3.0e6, -far + 4.4e7, 0), 30, "Map: the lunar Starship coasts to the Moon, which is where it stands on the day of arrival.", program("Flow", "Coast", dict(pace=52000, far_m=far)), far=6e8, node=node, anomaly=place, epoch=ARRIVE)
+    return mapped("Coast", b, eye, turned(3.0e6, -far + 4.4e7, 0), 30, "Map: the lunar Starship coasts to the Moon, which is where it stands on the day of arrival.", program("Flow", "Coast", dict(pace=62000, far_m=REACH, moon_m=far)), far=6e8, air=False, node=node, anomaly=place, epoch=ARRIVE)
 
 LAYERS = {"sim/components/thruster_gas.usda": lambda: shown("ThrusterGas", "volume", "thruster_gas", 5.0, 13.0, (0, -6.5, 0), "Gas of one attitude thruster in vacuum. It leaves the origin along -Y. Connect Bounds.inputs:level to how far the valve is open.", ["level"], bound_m=5.0, length_m=13.0, nozzle_m=0.16, spread=5.0),
     **{f"sim/components/pipe_{n}.usda": lambda n=n, c=c: shown(f"Pipe{n.title()}", "surface", "flow_line", 0.17, 2.0, (0, 0, 0), "A straight piece of a propellant line, along which the flow is shown from -Y to +Y.", ["flow", "shift_m"], color=c) for n, c in (("lox", BLUE), ("ch4", AMBER))},

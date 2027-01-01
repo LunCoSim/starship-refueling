@@ -8,7 +8,7 @@
 | `LunCo.Storage.TankLiquid` | One for each tank, from LunCoSim's library: how much of the liquid floats, how much the push has brought down, how it sloshes, when it covers the outlet |
 | `Transfer.mo` | A settling push of a ten-thousandth of a g; valves open when the liquid has come down and covers both outlets; pressure drives oxygen and methane through two lines, cooling the lines costs 1 t |
 | `Chase.mo` | A tanker's way to the depot: a waiting orbit at 250 km, faster than the depot at 400 km, then half an ellipse up. The launch is timed to it |
-| `Coast.mo` | The ellipse to the Moon after the burn, with the Earth's pull only |
+| `Coast.mo` | The ellipse to the Moon after the burn, with the Earth's pull only. Its far end, 395,000 km, is chosen so that the way takes four days; that needs 3 m/s more than an ellipse that ends at the Moon |
 | `Campaign.mo` | Rocket equation for the mission, then the depot tanker by tanker with boil-off |
 | `Departure.mo` | Three vacuum engines, falling mass, a point-mass orbit until it reaches the Moon's distance |
 | Starship twin | Liftoff to orbit. With 1078 t of propellant the lunar ship weighs what the other ship weighs there, 1203 t, so the flight is the same |

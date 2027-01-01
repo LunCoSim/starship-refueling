@@ -8,10 +8,11 @@
 
 def Xform "Chase" (
     kind = "group"
-    prepend apiSchemas = ["LunCoEpochAPI"]
+    prepend apiSchemas = ["LunCoEpochAPI", "LunCoAnchorAPI", "LunCoAtmosphereAPI"]
 )
 {
-    double lunco:time:epochJd = 2461396.4
+    bool lunco:atmosphere:enabled = false
+    double lunco:time:epochJd = 2461213.27
     double lunco:anchor:lat = 0.0
     double lunco:anchor:lon = 0.0
     double lunco:anchor:height = 400000.0
@@ -25,11 +26,11 @@ def Xform "Chase" (
     }
     def LunCoEnvironment "Environment"
     {
-        float lunco:env:exposureEv100 = 15.0
+        float lunco:env:exposureEv100 = 13.6
     }
     def DomeLight "Fill"
     {
-        float inputs:intensity = 300.0
+        float inputs:intensity = 900.0
         color3f inputs:color = (0.6, 0.75, 1.0)
     }
     def Xform "Stars" (
@@ -65,10 +66,10 @@ def Xform "Chase" (
             custom double parameters:semi_major_axis = 6778137.0
             custom double parameters:eccentricity = 0.0005
             custom double parameters:inclination_deg = 30.5
-            custom double parameters:raan_deg = 261.4279148148381
+            custom double parameters:raan_deg = 34.12631266638722
             custom double parameters:arg_periapsis_deg = 0.0
             custom double parameters:mean_anomaly_deg = 59.72635081609755
-            custom double parameters:epoch_s = 851160959.9999919
+            custom double parameters:epoch_s = 835338528.0000017
             double inputs:celestial_time_s.connect = </Chase/Flight.outputs:celestial_time_s>
             double outputs:orbit_time_s
             double outputs:position_x
@@ -384,13 +385,13 @@ def Xform "Chase" (
                     uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                     def Xform "Eye"
                     {
-                        double3 xformOp:translate = (0.0, 19500000.0, 12500000.0)
+                        double3 xformOp:translate = (0.0, 6000000.0, -26700000.0)
                         uniform token[] xformOpOrder = ["xformOp:translate"]
                     }
                 }
                 def Xform "Look"
                 {
-                    double3 xformOp:translate = (0.0, 900000.0, 0.0)
+                    double3 xformOp:translate = (0.0, 0.0, 0.0)
                     uniform token[] xformOpOrder = ["xformOp:translate"]
                 }
                 def Camera "Main" (
