@@ -31,6 +31,7 @@ model Campaign
   output Real phase "Where the present tanker is in its visit, 0 to 1";
   output Real ship_x_m, ship_y_m, ship_z_m "Where the time-lapse shows the present tanker: choreography, not flight";
   output Real lox_kg, ch4_kg "In the depot's tanks";
+  output Real lox_kgs, ch4_kgs "For the picture: the flow of Transfer.mo, 370 and 181 kg/s, spread over the whole visit";
   output Real level = if ready < 0.5 and phase > 0.34 and phase < 0.70 then 1 else 0 "For the picture: 1 while a tanker is docked";
   output Real launches "Tankers, the depot and the ship itself";
 equation
@@ -53,6 +54,8 @@ equation
   launches = flights + 2;
   lox_kg = depot_kg*3.6/4.6;
   ch4_kg = depot_kg/4.6;
+  lox_kgs = if ready > 0.5 then 0 else 0.36*370;
+  ch4_kgs = if ready > 0.5 then 0 else 0.36*181;
   // A tanker comes from behind, is docked for the middle of its interval, and drops away downwards.
   ship_x_m = if ready > 0.5 then -9.9 - 400 else if phase < 0.30 then -9.9 - 60*(1 - phase/0.30)^2 else -9.9 - (if phase > 0.72 then 60*((phase - 0.72)/0.28)^2 else 0);
   ship_y_m = if phase > 0.72 then -45*((phase - 0.72)/0.28)^2 else 0;

@@ -23,7 +23,7 @@ luncosim twin fetch --yes --no-data   # the Starship and Lunar Starship twins, w
 luncosim .                         # or: luncosim --scene sim/scenes/transfer.usda
 ```
 
-It needs a LunCoSim whose library has `LunCo.Storage.TankLiquid` (library 3.3.0 or newer).
+It needs a LunCoSim whose library has `LunCo.Storage.TankLiquid` (library 3.4.0 or newer).
 
 ## Check it
 

@@ -5,7 +5,7 @@
 | Model | Computes |
 |---|---|
 | `Docking.mo` | A rigid ship near a depot in orbit: relative motion with the orbit's tide and turn, attitude, 32 thrusters that are open or shut, a flight computer at 60 Hz that picks them every 0.4 s, contact, latches |
-| `LunCo.Storage.TankLiquid` | One for each tank, from LunCoSim's library: how much of the liquid floats, how much the push has brought down, how it sloshes, when it covers the outlet |
+| `LunCo.Storage.TankLiquid` | One for each tank, from LunCoSim's library: how much of the liquid floats, how much the push has brought down, how it sloshes, when it covers the outlet, and the currents, swell and dip of filling and draining |
 | `Transfer.mo` | A settling push of a ten-thousandth of a g; valves open when the liquid has come down and covers both outlets; pressure drives oxygen and methane through two lines, cooling the lines costs 1 t |
 | `Chase.mo` | A tanker's way to the depot: a waiting orbit at 250 km, faster than the depot at 400 km, then half an ellipse up. The launch is timed to it |
 | `Coast.mo` | The ellipse to the Moon after the burn, with the Earth's pull only. Its far end, 395,000 km, is chosen so that the way takes four days; that needs 3 m/s more than an ellipse that ends at the Moon |
@@ -69,7 +69,9 @@ has been published, and asks for fuller tanks or a better ship than the flight t
 ## Only drawn
 
 - Colours: oxygen blue and methane amber, so that they can be told apart. Real liquid methane is clear.
-- Where each floating drop is, and the bright pieces that run along the lines. How much liquid floats, its film, the size
+- Where each floating drop is, the streaks that run along the lines, and the shape of the currents in the tanks. How strong
+  the currents are, how high the liquid wells up over an inlet and dips over an outlet, follows from the flow in kg/s, with a
+  plate 1.5 m in radius over each opening: an assumption. In the time-lapse the flow is spread over each tanker's whole visit. How much liquid floats, its film, the size
   of the drops, the pools and their waves are the model's.
 - In a time-lapse the settling thrusters blow without a pause. They would push in short pulses, 3 % of the time.
 - The curve of the tanker's climb on the map; the flight itself is the Starship twin's. The dots on the maps are far too big.

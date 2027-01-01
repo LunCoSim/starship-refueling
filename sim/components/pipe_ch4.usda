@@ -29,9 +29,9 @@ def Xform "PipeCh4"
     )
     {
         uniform token axis = "Y"
-        double radius = 0.17
+        double radius = 0.24
         double height = 2.0
-        float3[] extent = [(-0.17, -1.0, -0.17), (0.17, 1.0, 0.17)]
+        float3[] extent = [(-0.24, -1.0, -0.24), (0.24, 1.0, 0.24)]
         double3 xformOp:translate = (0.0, 0.0, 0.0)
         uniform token[] xformOpOrder = ["xformOp:translate"]
         rel material:binding = </PipeCh4/Looks/Look>

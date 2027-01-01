@@ -1,6 +1,6 @@
 #!/bin/sh
 # Solve the models in OpenModelica, a second solver, and compare with docs/MODEL.md: tools/openmodelica/run.sh
-# LUNCO_LIBRARY is assets/models/LunCo/package.mo, library 3.3.0 or newer; beside $LUNCOSIM by default.
+# LUNCO_LIBRARY is assets/models/LunCo/package.mo, library 3.4.0 or newer; beside $LUNCOSIM by default.
 cd "$(dirname "$0")/../.."; here=$PWD; out=${OUT:-$(mktemp -d)}; lib=${LUNCO_LIBRARY:-$(dirname "$(readlink -f "$(command -v "${LUNCOSIM:-luncosim}")")")/assets/models/LunCo/package.mo}
 one() { m=$1; mkdir -p "$out/$m"; cd "$out/$m"
   printf 'loadFile("%s/sim/models/%s.mo"); getErrorString();\nsimulate(%s, stopTime=%s, numberOfIntervals=%s, outputFormat="csv"); getErrorString();\n' "$here" "$m" "$m" "$2" "$3" > r.mos

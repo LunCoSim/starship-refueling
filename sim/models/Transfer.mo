@@ -34,6 +34,7 @@ model Transfer
   output Real from_lox_kg, from_ch4_kg, to_lox_kg, to_ch4_kg;
   output Real from_lox_m, from_ch4_m, to_lox_m, to_ch4_m "Depth of the liquid";
   output Real lox_kgs, ch4_kgs, flow_kgs;
+  output Real from_lox_kgs, from_ch4_kgs, to_lox_kgs, to_ch4_kgs "What each tank gets; below 0 it gives";
   output Real lox_mps, ch4_mps "Speed in the lines";
   output Real moved_kg, moved_t "Arrived in the other ship";
   output Real to_t, to_percent;
@@ -69,6 +70,10 @@ equation
   lox_kgs = lox_kgm3*3.141592653589793/4*pipe_m^2*lox_mps;
   ch4_kgs = ch4_kgm3*3.141592653589793/4*pipe_m^2*ch4_mps;
   flow_kgs = lox_kgs + ch4_kgs;
+  from_lox_kgs = -lox_kgs;
+  from_ch4_kgs = -ch4_kgs;
+  to_lox_kgs = lox_kgs;
+  to_ch4_kgs = ch4_kgs;
   lox_level = lox_open;
   ch4_level = ch4_open;
   der(lox_shift_m) = 5*lox_open;

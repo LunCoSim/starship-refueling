@@ -119,12 +119,14 @@ def Xform "Campaign" (
                     {
                         custom double parameters:radius_m = 4.32
                         custom double parameters:height_m = 18.2
-                        custom double parameters:pace = 0.0
+                        custom double inputs:accel_y = 0.001
+                    custom double parameters:pace = 55.0
                         custom double parameters:lower_start = 1.0
                         custom double parameters:stir_start_mps = 0.0
                         custom double parameters:density = 1140.0
                         custom double parameters:surface_tension = 0.0132
                         double inputs:mass_kg.connect = </Campaign/Tankers.outputs:lox_kg>
+                        double inputs:flow_kgs.connect = </Campaign/Tankers.outputs:lox_kgs>
                     }
                     over "Looks"
                     {
@@ -138,6 +140,7 @@ def Xform "Campaign" (
                                 color3f inputs:color = (0.1, 0.36, 0.95)
                                 float inputs:light_cd_m2 = 15000.0
                                 float inputs:seed = 1.0
+                                float inputs:port_x = -2.2
                             }
                         }
                     }
@@ -158,12 +161,14 @@ def Xform "Campaign" (
                     {
                         custom double parameters:radius_m = 4.32
                         custom double parameters:height_m = 13.0
-                        custom double parameters:pace = 0.0
+                        custom double inputs:accel_y = 0.001
+                    custom double parameters:pace = 55.0
                         custom double parameters:lower_start = 1.0
                         custom double parameters:stir_start_mps = 0.0
                         custom double parameters:density = 424.0
                         custom double parameters:surface_tension = 0.0137
                         double inputs:mass_kg.connect = </Campaign/Tankers.outputs:ch4_kg>
+                        double inputs:flow_kgs.connect = </Campaign/Tankers.outputs:ch4_kgs>
                     }
                     over "Looks"
                     {
@@ -177,6 +182,7 @@ def Xform "Campaign" (
                                 color3f inputs:color = (0.95, 0.42, 0.08)
                                 float inputs:light_cd_m2 = 15000.0
                                 float inputs:seed = 2.0
+                                float inputs:port_x = -2.2
                             }
                         }
                     }
@@ -833,6 +839,8 @@ def Xform "Campaign" (
         double outputs:ship_z_m
         double outputs:lox_kg
         double outputs:ch4_kg
+        double outputs:lox_kgs
+        double outputs:ch4_kgs
         double outputs:level
         double outputs:launches
     }

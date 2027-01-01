@@ -183,14 +183,15 @@ def back_gear(k):
     for h in DROGUES:
         turned(k("DrogueRims", "Alloy", True), (R-0.22, B+h, -HALF), (R+OUT, B+h, -HALF), corners([(0, 0.62), (OUT+0.12, 0.62), (OUT+0.22, 0.55), (OUT+0.22, 0.47)]), 36); turned(k("DrogueCones", "Steel", True), (R-0.22, B+h, -HALF), (R+OUT, B+h, -HALF), [(0.02, 0.10), (OUT+0.22, 0.47)], 36)
 
-def liquid(name, tank, what, mass, pace, push=None, seed=0, settled=False, stir=0.03):
+def liquid(name, tank, what, mass, pace, push=None, seed=0, settled=False, stir=0.03, flow=None, port=0.0):
     """The core's liquid in one of our tanks. `mass` and `push` are the outputs that say how much there is and how the ship is pushed."""
     (y0, h), r = tank, TANK_R - 0.06; here = lambda k, v: f"custom double parameters:{k} = {float(v)!r}\n"
     kind = dict(density=1140, surface_tension=0.0132) if what == "lox" else dict(density=424, surface_tension=0.0137)
-    body = xform((0, y0 + h/2, 0)) + over("Liquid", "".join(here(k, v) for k, v in (dict(radius_m=r, height_m=h, pace=pace, lower_start=float(settled), stir_start_mps=0 if settled else stir) | kind).items()) + wired({"mass_kg": mass} | ({"accel_y": push} if push else {})))
-    look = f"float inputs:radius_m = {num(r)}\nfloat inputs:height_m = {num(h)}\nfloat inputs:cut = 1.0\ncolor3f inputs:color = {vec(BLUE if what == 'lox' else AMBER)}\nfloat inputs:light_cd_m2 = 15000.0\nfloat inputs:seed = {num(seed)}\n"
+    body = xform((0, y0 + h/2, 0)) + over("Liquid", "".join(here(k, v) for k, v in (dict(radius_m=r, height_m=h, pace=pace, lower_start=float(settled), stir_start_mps=0 if settled else stir) | kind).items()) + wired({"mass_kg": mass} | ({"accel_y": push} if isinstance(push, str) else {}) | ({"flow_kgs": flow} if flow else {})))
+    if isinstance(push, float): body = body.replace("custom double parameters:pace", f"custom double inputs:accel_y = {push}\ncustom double parameters:pace", 1)
+    look = f"float inputs:radius_m = {num(r)}\nfloat inputs:height_m = {num(h)}\nfloat inputs:cut = 1.0\ncolor3f inputs:color = {vec(BLUE if what == 'lox' else AMBER)}\nfloat inputs:light_cd_m2 = 15000.0\nfloat inputs:seed = {num(seed)}\nfloat inputs:port_x = {num(port)}\n"
     return prim("Xform", name, body + over("Looks", over("Liquid", over("Shader", look))) + over("Bounds", bounds(r, h)), refs="@lunco://components/propulsion/tank_liquid.usda@")
-def pipe(name, points, what, wire, r=0.17):
+def pipe(name, points, what, wire, r=0.24):
     """A line through points in the plane of the cut, along which the flow is shown."""
     body = ""
     for i, (a, b) in enumerate(zip(points, points[1:])):
@@ -267,7 +268,7 @@ def transfer(kind="tanker", name="Transfer", **parameters):
     T = f"/{name}/Process.outputs:"; Y = lambda h: B + h; x = -LATCHED
     flow = lambda n: f"{T}{n}_level"
     pace = parameters.get("pace", 1)
-    fill = lambda part, n, seed: liquid(f"Liquid{part}{n}", LOX if n == "lox" else CH4, n, f"{T}{part}_{n}_kg", pace, T + "push_mps2", seed)
+    fill = lambda part, n, seed: liquid(f"Liquid{part}{n}", LOX if n == "lox" else CH4, n, f"{T}{part}_{n}_kg", pace, T + "push_mps2", seed, flow=f"{T}{part}_{n}_kgs", port=-2.2 if (part == "to") == (kind == "tanker") else 2.2)
     ends = lambda s: xform((0, 0, 0))
     gives, takes = ("from", "to") if kind == "tanker" else ("to", "from")          # the ship gives, or the depot does
     inside = prim("Xform", "Depot", fill(takes, "lox", 1) + fill(takes, "ch4", 2) + pods(None, f"/{name}/Process"), refs="@../components/depot_cut.usda@</DepotCut>")
@@ -281,7 +282,7 @@ def transfer(kind="tanker", name="Transfer", **parameters):
 
 def campaign():
     T = "/Campaign/Tankers.outputs:"
-    fill = lambda n, seed: liquid(f"Liquid{n}", LOX if n == "lox" else CH4, n, f"{T}{n}_kg", 0, None, seed, settled=True)      # weeks in a second: at rest
+    fill = lambda n, seed: liquid(f"Liquid{n}", LOX if n == "lox" else CH4, n, f"{T}{n}_kg", 55, 0.001, seed, settled=True, flow=f"{T}{n}_kgs", port=-2.2)      # weeks in a second: settled all the time
     inside = prim("Xform", "Depot", fill("lox", 1) + fill("ch4", 2) + pods(), refs="@../components/depot_cut.usda@</DepotCut>")
     return orbiting("Campaign", inside + ship("tanker") + CAMS(), "Time-lapse: one tanker after the other fills the depot, until it holds what the lunar Starship needs.", [("Pilot", "../scripts/travel.rhai")], more=program("Tankers", "Campaign"))
 
@@ -381,7 +382,7 @@ def coast():
     return mapped("Coast", b, eye, turned(3.0e6, -far + 4.4e7, 0), 30, "Map: the lunar Starship coasts to the Moon, which is where it stands on the day of arrival.", program("Flow", "Coast", dict(pace=62000, far_m=REACH, moon_m=far)), far=6e8, air=False, node=node, anomaly=place, epoch=ARRIVE)
 
 LAYERS = {"sim/components/thruster_gas.usda": lambda: shown("ThrusterGas", "volume", "thruster_gas", 5.0, 13.0, (0, -6.5, 0), "Gas of one attitude thruster in vacuum. It leaves the origin along -Y. Connect Bounds.inputs:level to how far the valve is open.", ["level"], bound_m=5.0, length_m=13.0, nozzle_m=0.16, spread=5.0),
-    **{f"sim/components/pipe_{n}.usda": lambda n=n, c=c: shown(f"Pipe{n.title()}", "surface", "flow_line", 0.17, 2.0, (0, 0, 0), "A straight piece of a propellant line, along which the flow is shown from -Y to +Y.", ["flow", "shift_m"], color=c) for n, c in (("lox", BLUE), ("ch4", AMBER))},
+    **{f"sim/components/pipe_{n}.usda": lambda n=n, c=c: shown(f"Pipe{n.title()}", "surface", "flow_line", 0.24, 2.0, (0, 0, 0), "A straight piece of a propellant line, along which the flow is shown from -Y to +Y.", ["flow", "shift_m"], color=c) for n, c in (("lox", BLUE), ("ch4", AMBER))},
     "sim/components/pod_upper.usda": lambda: pod(True), "sim/components/pod_lower.usda": lambda: pod(False), "sim/components/depot.usda": depot,
     "sim/components/depot_cut.usda": lambda: cut("DepotCut", "Shell", "The depot cut open along its axis: the half with z < 0. Tanks, pipes and frames are drawn to be understood, not after a plan.", lambda k: probes_behind(k)),
     "sim/components/tanker_cut.usda": lambda: cut("TankerCut", "Steel", "A tanker cut open along its axis.", lambda k: (tile_side(k), back_gear(k))),
