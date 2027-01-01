@@ -6,7 +6,7 @@ Read `README.md` and `docs/MODEL.md` first.
 |---|---|
 | Physics, flight computer, tanker count | `sim/models/*.mo` |
 | Shapes, wiring, parameters, cameras | `tools/build_scenes.py`, which writes every `.usda` |
-| Ships and booster | the twins `starship` and `lunar-starship`: change them there |
+| Ships and booster, also cut open | the twins `starship` and `lunar-starship`: change them there, and only reference them here (`@twin://…`), never copy. `luncosim twin update` takes their newest version |
 | Moving things to where the models say | `sim/scripts/travel.rhai`, `slide.rhai` |
 | Thruster gas, liquids, lines (picture only) | `sim/shaders/*.wesl` |
 | Requirements and limits | `requirements/refueling.sysml`; tests read them from there |

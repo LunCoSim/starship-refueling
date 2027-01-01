@@ -25,7 +25,7 @@
 | Leaving the Earth to 6000 km before the Moon | 4.2 days |
 | Propellant left when the lunar ship reaches orbit | 74.8 t |
 | Propellant for the mission | 1376 t, for 9262 m/s |
-| Tankers | 14, one every 14 days |
+| Tankers | 13, one every 6 days |
 | Burn to the Moon | 391 s, 3101 m/s, 528 t left |
 
 The tests check these against limits in `requirements/refueling.sysml`; the tanker count and the burn are also
@@ -33,19 +33,27 @@ calculated a second time without the model. OpenModelica gives the same docking,
 
 ## How sure is the count
 
-It is a sum of assumptions, and close to a step: the depot has 27 t more than it needs after tanker 14.
+It is a sum of assumptions, and very close to a step: the depot has 9 t more than it needs after tanker 13.
 
-| Change | Tankers |
-|---|---|
-| Nothing | 14 |
-| Ship and depot reach orbit with 50 t left, or less | 15 |
-| A tanker brings 80 t | 18 |
-| A tanker brings 120 t | 12 |
-| A tanker brings 150 t | 9 |
-| No boil-off | 13 |
-| Boil-off 0.3 % a day | 18 |
-| A tanker every 5 days | 13 |
-| Ship weighs 100 t empty / 140 t | 12 / 17 |
+| Change | Tankers | Days |
+|---|---|---|
+| Nothing | 13 | 78 |
+| Ship and depot reach orbit with 50 t left | 14 | 84 |
+| A tanker brings 80 t | 17 | 102 |
+| A tanker brings 120 t | 11 | 66 |
+| A tanker brings 150 t | 9 | 54 |
+| No boil-off | 13 | 78 |
+| Boil-off 0.3 % a day | 15 | 90 |
+| A tanker every 14 days | 14 | 196 |
+| A tanker every day | 13 | 13 |
+| A tanker every 6 hours | 13 | 3 |
+| Ship weighs 100 t empty / 140 t | 11 / 16 | 66 / 96 |
+
+**Six days between tankers** is SpaceX's target, as NASA's inspector general reports it in
+[IG-26-004](https://oig.nasa.gov/wp-content/uploads/2026/03/final-report-ig-26-004-nasas-management-of-the-human-landing-system-contracts.pdf)
+(March 2026; read through a web search's summary, not in the report itself). The same report says that the pad has not yet
+shown the turnaround this needs. No published plan for tankers several times a day was found; the last two rows show that it
+would save weeks but no tanker.
 
 **The 100 t of a tanker does not follow from the flight in this twin.** That flight puts 199.8 t into orbit in all,
 ship included. A 120 t tanker would then bring some 80 t and could not come back. The 100 t is the lower end of what
@@ -57,13 +65,19 @@ has been published, and asks for fuller tanks or a better ship than the flight t
 - Speed changes: 3150 m/s to the Moon, 430 into the halo orbit, 2750 down, 2750 up, and 2 % more. Boil-off of the
   lunar ship on its way, and the wait in the halo orbit, are left out: both would ask for more.
 - The depot reaches orbit with as much propellant as the lunar ship, 74.8 t.
-- 1 t lost in each transfer, 0.1 % of the depot's propellant boils off each day, a tanker every 14 days.
+- 1 t lost in each transfer, 0.1 % of the depot's propellant boils off each day.
 - Thrusters: number, places and specific impulse (280 s). Size and shortest pulse are the Space Shuttle's.
 - Thrusters that would blow at the depot are shut within 30 m, except for short pulses that stop a roll.
 - Lines 25 cm wide, 3.0 bar against 1.5 bar. Settling push 0.001 m/s2.
 - Sloshing loses 5 % of critical damping, as with ring baffles; a tenth of the energy of the falling liquid becomes waves.
   Both decide the 22 minutes. Without baffles it would take hours; a stronger push at the start would shorten it.
-- Tanks are plain cylinders, and every tonne can be drained.
+- Tanks are plain cylinders, and every tonne can be drained. At 3.6 kg of oxygen to 1 kg of methane (1140 and 424 kg/m3) the
+  oxygen needs 1.34 times the methane's room; in the hull of 9 m that is 18.25 m of oxygen tank under 13.65 m of methane tank for
+  the published 1600 t. The lunar ship's tanks stop under its garage and hold 1400 t (16.0 and 11.9 m); it needs 1376 t.
+- The lines meet between the ships just above the floors of the tanks that give, and a short pipe reaches down to each floor.
+  SpaceX has propellant connections on the ships' backs; their heights are not published.
+- The lunar ship's five solar arrays follow the pictures of 2023, which are not official drawings. Two beside the depot stay
+  shut while it is docked. That all are stowed during burns is assumed.
 - Shape of the depot, its solar wings, and the docking gear of all ships.
 
 ## Only drawn
@@ -75,6 +89,7 @@ has been published, and asks for fuller tanks or a better ship than the flight t
   of the drops, the pools and their waves are the model's.
 - In a time-lapse the settling thrusters blow without a pause. They would push in short pulses, 3 % of the time.
 - The curve of the tanker's climb on the map; the flight itself is the Starship twin's. The dots on the maps are far too big.
+- Covers over the attitude thrusters. Their openings lie in one column; `Docking.mo` has each pod's four at one point.
 - Gas of the thrusters and engines: shape by eye, brightness from how far the valve is open.
 - Tanks, frames and lines inside the ships that are cut open.
 - The tankers' coming and going in the time-lapse. The numbers, and the liquid in the depot that is cut open, are the model's.

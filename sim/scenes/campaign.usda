@@ -113,12 +113,12 @@ def Xform "Campaign" (
                     prepend references = @lunco://components/propulsion/tank_liquid.usda@
                 )
                 {
-                    double3 xformOp:translate = (0.0, -8.5, 0.0)
+                    double3 xformOp:translate = (0.0, -8.475, 0.0)
                     uniform token[] xformOpOrder = ["xformOp:translate"]
                     over "Liquid"
                     {
                         custom double parameters:radius_m = 4.32
-                        custom double parameters:height_m = 18.2
+                        custom double parameters:height_m = 18.25
                         custom double inputs:accel_y = 0.001
                     custom double parameters:pace = 55.0
                         custom double parameters:lower_start = 1.0
@@ -135,32 +135,32 @@ def Xform "Campaign" (
                             over "Shader"
                             {
                                 float inputs:radius_m = 4.32
-                                float inputs:height_m = 18.2
+                                float inputs:height_m = 18.25
                                 float inputs:cut = 1.0
                                 color3f inputs:color = (0.1, 0.36, 0.95)
                                 float inputs:light_cd_m2 = 15000.0
                                 float inputs:seed = 1.0
-                                float inputs:port_x = -2.2
+                                float inputs:port_x = -3.3
                             }
                         }
                     }
                     over "Bounds"
                     {
                         double radius = 4.32
-                        double height = 18.2
-                        float3[] extent = [(-4.32, -9.1, -4.32), (4.32, 9.1, 4.32)]
+                        double height = 18.25
+                        float3[] extent = [(-4.32, -9.125, -4.32), (4.32, 9.125, 4.32)]
                     }
                 }
                 def Xform "Liquidch4" (
                     prepend references = @lunco://components/propulsion/tank_liquid.usda@
                 )
                 {
-                    double3 xformOp:translate = (0.0, 7.8, 0.0)
+                    double3 xformOp:translate = (0.0, 7.775, 0.0)
                     uniform token[] xformOpOrder = ["xformOp:translate"]
                     over "Liquid"
                     {
                         custom double parameters:radius_m = 4.32
-                        custom double parameters:height_m = 13.0
+                        custom double parameters:height_m = 13.65
                         custom double inputs:accel_y = 0.001
                     custom double parameters:pace = 55.0
                         custom double parameters:lower_start = 1.0
@@ -177,37 +177,21 @@ def Xform "Campaign" (
                             over "Shader"
                             {
                                 float inputs:radius_m = 4.32
-                                float inputs:height_m = 13.0
+                                float inputs:height_m = 13.65
                                 float inputs:cut = 1.0
                                 color3f inputs:color = (0.95, 0.42, 0.08)
                                 float inputs:light_cd_m2 = 15000.0
                                 float inputs:seed = 2.0
-                                float inputs:port_x = -2.2
+                                float inputs:port_x = -3.3
                             }
                         }
                     }
                     over "Bounds"
                     {
                         double radius = 4.32
-                        double height = 13.0
-                        float3[] extent = [(-4.32, -6.5, -4.32), (4.32, 6.5, 4.32)]
+                        double height = 13.65
+                        float3[] extent = [(-4.32, -6.825, -4.32), (4.32, 6.825, 4.32)]
                     }
-                }
-                def Xform "PodU1" (
-                    prepend references = @../components/pod_upper.usda@</Pod>
-                )
-                {
-                    double3 xformOp:translate = (3.16784, 14.0, 3.16784)
-                    double3 xformOp:rotateXYZ = (0.0, -45.0, 0.0)
-                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
-                }
-                def Xform "PodU2" (
-                    prepend references = @../components/pod_upper.usda@</Pod>
-                )
-                {
-                    double3 xformOp:translate = (-3.16784, 14.0, 3.16784)
-                    double3 xformOp:rotateXYZ = (0.0, -135.0, 0.0)
-                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                 }
                 def Xform "PodU3" (
                     prepend references = @../components/pod_upper.usda@</Pod>
@@ -223,22 +207,6 @@ def Xform "Campaign" (
                 {
                     double3 xformOp:translate = (3.16784, 14.0, -3.16784)
                     double3 xformOp:rotateXYZ = (0.0, -315.0, 0.0)
-                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
-                }
-                def Xform "PodL1" (
-                    prepend references = @../components/pod_lower.usda@</Pod>
-                )
-                {
-                    double3 xformOp:translate = (3.16784, -15.0, 3.16784)
-                    double3 xformOp:rotateXYZ = (0.0, -45.0, 0.0)
-                    uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
-                }
-                def Xform "PodL2" (
-                    prepend references = @../components/pod_lower.usda@</Pod>
-                )
-                {
-                    double3 xformOp:translate = (-3.16784, -15.0, 3.16784)
-                    double3 xformOp:rotateXYZ = (0.0, -135.0, 0.0)
                     uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                 }
                 def Xform "PodL3" (

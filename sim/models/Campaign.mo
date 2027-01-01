@@ -1,6 +1,6 @@
 model Campaign
   "How many tankers it takes to fill one ship for the Moon: the rocket equation says how much, the tankers bring it, and some of it boils away"
-  parameter Real days_per_s = 28 "Days of the campaign in each second of the simulation";
+  parameter Real days_per_s = 12 "Days of the campaign in each second of the simulation";
   // What the ship for the Moon needs
   parameter Real dry_kg = 120000 "Lunar Starship without propellant: assumed, as in the Lunar Starship twin";
   parameter Real cargo_kg = 5000 "Crew, suits and cargo";
@@ -16,7 +16,7 @@ model Campaign
   parameter Real transfer_loss_kg = 1000 "Lost in each transfer";
   parameter Real depot_start_kg = 74800 "In the depot when it reaches orbit: assumed as heavy as the lunar ship with its cargo";
   parameter Real boiloff_per_day = 0.001 "Share of the depot's propellant that boils away each day";
-  parameter Real interval_days = 14 "Between two tankers";
+  parameter Real interval_days = 6 "Between two tankers: SpaceX's target, as NASA's inspector general reports it (IG-26-004, March 2026)";
   output Real dv_mps "Speed change that the mission asks for";
   output Real mission_kg "Propellant for the mission";
   output Real need_kg "To be in the depot when the ship docks";

@@ -3,7 +3,7 @@
 A [LunCoSim](https://github.com/LunCoSim/lunco-sim) twin of how a lunar Starship could be filled in Earth orbit:
 it lifts off on Super Heavy, tankers fill a depot, the ship docks, takes the propellant and leaves for the Moon.
 
-**Result: 14 tankers, 16 launches in all, 196 days.** The count depends on numbers that are not published; see
+**Result: 13 tankers and a depot fill it: 14 launches in 78 days, and one more for the ship itself.** The count depends on numbers that are not published; see
 [how sure is it](docs/MODEL.md#how-sure-is-the-count).
 
 | Scene | Shows | Model |

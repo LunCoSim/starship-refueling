@@ -19,7 +19,7 @@ d = last("Docking"); near("captured", d["captured"], 1, 0); near("contact speed"
 t = last("Settled"); near("tonnes moved", t["process.moved_t"], 100, 0.1); near("valves open", t["opened_s"], 1439, 30); near("settled by then", t["settled"], 1, 0.01); near("settling propellant", t["process.settling_kg"], 542, 12)
 h = last("Chase"); near("tanker at the depot", h["tanker_m"], 6778137, 200); near("no way left", h["behind_km"], 0, 1); near("burns between the orbits", h["burn_mps"], 85.7, 1)
 k = last("Coast"); near("days to the Moon, against Kepler's equation", k["day"], 4.000, 0.01); near("ends before the Moon", k["ship_m"], 384400000 - 2500000, 2e5)
-c = last("Campaign"); near("tankers", c["flights"], 14, 0); near("needed", c["need_t"], 1301.8, 0.1)
+c = last("Campaign"); near("tankers", c["flights"], 13, 0); near("needed", c["need_t"], 1301.8, 0.1)
 p = last("Departure"); near("speed change", p["dv_mps"], 3101, 5); near("propellant left", p["propellant_t"], 528, 3)
 sys.exit(bad > 0)
 P

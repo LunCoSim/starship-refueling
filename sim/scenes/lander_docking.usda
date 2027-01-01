@@ -227,7 +227,7 @@ def Xform "LanderDocking" (
                                                         double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
                                                         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                         def Xform "Shape" (
-                                                            prepend references = @twin://lunar-starship/sim/components/ship_stowed.usda@</Ship>
+                                                            prepend references = @twin://lunar-starship/sim/components/ship_cruise.usda@</Ship>
                                                         )
                                                         {
                                                             double3 xformOp:translate = (0.0, -4.0, 0.0)
@@ -249,7 +249,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.41, 0.0, 0.0)
+                                                                double3 xformOp:translate = (0.2, 0.3, 0.0)
                                                                 double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -278,7 +278,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, -0.22, -0.69)
+                                                                double3 xformOp:translate = (0.17, -0.72, -0.1)
                                                                 double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -307,7 +307,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, -0.22, 0.69)
+                                                                double3 xformOp:translate = (0.17, -0.25, 0.1)
                                                                 double3 xformOp:rotateXYZ = (-90.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -336,7 +336,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, 0.69, 0.0)
+                                                                double3 xformOp:translate = (0.17, 0.96, 0.0)
                                                                 double3 xformOp:rotateXYZ = (180.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -373,7 +373,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.41, 0.0, 0.0)
+                                                                double3 xformOp:translate = (0.2, 0.3, 0.0)
                                                                 double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -402,7 +402,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, -0.22, -0.69)
+                                                                double3 xformOp:translate = (0.17, -0.72, -0.1)
                                                                 double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -431,7 +431,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, -0.22, 0.69)
+                                                                double3 xformOp:translate = (0.17, -0.25, 0.1)
                                                                 double3 xformOp:rotateXYZ = (-90.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -460,7 +460,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, 0.69, 0.0)
+                                                                double3 xformOp:translate = (0.17, 0.96, 0.0)
                                                                 double3 xformOp:rotateXYZ = (180.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -497,7 +497,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.41, 0.0, 0.0)
+                                                                double3 xformOp:translate = (0.2, 0.3, 0.0)
                                                                 double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -526,7 +526,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, -0.22, -0.69)
+                                                                double3 xformOp:translate = (0.17, -0.72, -0.1)
                                                                 double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -555,7 +555,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, -0.22, 0.69)
+                                                                double3 xformOp:translate = (0.17, -0.25, 0.1)
                                                                 double3 xformOp:rotateXYZ = (-90.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -584,7 +584,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, 0.69, 0.0)
+                                                                double3 xformOp:translate = (0.17, 0.96, 0.0)
                                                                 double3 xformOp:rotateXYZ = (180.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -621,7 +621,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.41, 0.0, 0.0)
+                                                                double3 xformOp:translate = (0.2, 0.3, 0.0)
                                                                 double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -650,7 +650,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, -0.22, -0.69)
+                                                                double3 xformOp:translate = (0.17, -0.72, -0.1)
                                                                 double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -679,7 +679,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, -0.22, 0.69)
+                                                                double3 xformOp:translate = (0.17, -0.25, 0.1)
                                                                 double3 xformOp:rotateXYZ = (-90.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -708,7 +708,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, 0.69, 0.0)
+                                                                double3 xformOp:translate = (0.17, 0.96, 0.0)
                                                                 double3 xformOp:rotateXYZ = (180.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -745,7 +745,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.41, 0.0, 0.0)
+                                                                double3 xformOp:translate = (0.2, -0.3, 0.0)
                                                                 double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -774,7 +774,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, 0.22, -0.69)
+                                                                double3 xformOp:translate = (0.17, 0.72, -0.1)
                                                                 double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -803,7 +803,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, 0.22, 0.69)
+                                                                double3 xformOp:translate = (0.17, 0.25, 0.1)
                                                                 double3 xformOp:rotateXYZ = (-90.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -832,7 +832,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, -0.69, 0.0)
+                                                                double3 xformOp:translate = (0.17, -0.96, 0.0)
                                                                 double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -869,7 +869,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.41, 0.0, 0.0)
+                                                                double3 xformOp:translate = (0.2, -0.3, 0.0)
                                                                 double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -898,7 +898,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, 0.22, -0.69)
+                                                                double3 xformOp:translate = (0.17, 0.72, -0.1)
                                                                 double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -927,7 +927,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, 0.22, 0.69)
+                                                                double3 xformOp:translate = (0.17, 0.25, 0.1)
                                                                 double3 xformOp:rotateXYZ = (-90.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -956,7 +956,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, -0.69, 0.0)
+                                                                double3 xformOp:translate = (0.17, -0.96, 0.0)
                                                                 double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -993,7 +993,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.41, 0.0, 0.0)
+                                                                double3 xformOp:translate = (0.2, -0.3, 0.0)
                                                                 double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -1022,7 +1022,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, 0.22, -0.69)
+                                                                double3 xformOp:translate = (0.17, 0.72, -0.1)
                                                                 double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -1051,7 +1051,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, 0.22, 0.69)
+                                                                double3 xformOp:translate = (0.17, 0.25, 0.1)
                                                                 double3 xformOp:rotateXYZ = (-90.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -1080,7 +1080,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, -0.69, 0.0)
+                                                                double3 xformOp:translate = (0.17, -0.96, 0.0)
                                                                 double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -1117,7 +1117,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.41, 0.0, 0.0)
+                                                                double3 xformOp:translate = (0.2, -0.3, 0.0)
                                                                 double3 xformOp:rotateXYZ = (0.0, 0.0, 90.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -1146,7 +1146,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, 0.22, -0.69)
+                                                                double3 xformOp:translate = (0.17, 0.72, -0.1)
                                                                 double3 xformOp:rotateXYZ = (90.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -1175,7 +1175,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, 0.22, 0.69)
+                                                                double3 xformOp:translate = (0.17, 0.25, 0.1)
                                                                 double3 xformOp:rotateXYZ = (-90.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
@@ -1204,7 +1204,7 @@ def Xform "LanderDocking" (
                                                                 prepend references = @../components/thruster_gas.usda@</ThrusterGas>
                                                             )
                                                             {
-                                                                double3 xformOp:translate = (0.17, -0.69, 0.0)
+                                                                double3 xformOp:translate = (0.17, -0.96, 0.0)
                                                                 double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
                                                                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
                                                                 over "Looks"
