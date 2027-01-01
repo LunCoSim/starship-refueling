@@ -23,6 +23,8 @@ luncosim twin fetch --yes --no-data   # the Starship and Lunar Starship twins, w
 luncosim .                         # or: luncosim --scene sim/scenes/transfer.usda
 ```
 
+The launch, the climb and the test of the climb also need the ground round Starbase: for them leave out `--no-data`.
+
 It needs a LunCoSim whose library has `LunCo.Storage.TankLiquid` (library 3.4.0 or newer).
 
 ## Check it

@@ -7,13 +7,13 @@ description = "How a lunar Starship is filled in Earth orbit: tankers dock with 
 name = "starship"
 uuid = "00c33497-2277-4d3a-8993-2817ef5a4ec6"
 git = "https://github.com/LunCoSim/starship"
-branch = "refueling"
+branch = "main"
 
 [[dependencies]]
 name = "lunar-starship"
 uuid = "11406ab1-f453-4c31-87fc-3e6e265b2919"
 git = "https://github.com/LunCoSim/lunar-starship"
-branch = "refueling"
+branch = "main"
 
 [usd]
 default_scene = "sim/scenes/docking.usda"

@@ -3,12 +3,12 @@ format = 1
 
 [[source]]
 git = "https://github.com/LunCoSim/lunar-starship"
-branch = "refueling"
-commit = "80e6de2b8d6aff927409579b68d529372b8ca48b"
-hash = "bafkreidgt5jofnrrxxihycl7v7qmyshmz4capacamglflqloxlh6jpuq34"
+branch = "main"
+commit = "ba4dffa9481c11038d287011070c81e801264e44"
+hash = "bafkreictep2k3n5jgdmskkxwulefi3dahfmsfyg5r5oeu6x65haradxupi"
 
 [[source]]
 git = "https://github.com/LunCoSim/starship"
-branch = "refueling"
-commit = "44eb947b2eb92646ef14ddb3fa7db7024fb405d9"
-hash = "bafkreidjdlrlggjrwgs7ko3kuzl6xkxepun6yp3mvmvra34noggzu23hha"
+branch = "main"
+commit = "6a50463ccbba169855e84e65ea698f63ab2fc01c"
+hash = "bafkreicwrm4mtfbvfhomhgzswmkhu2rj5awnhcfybxtaccocahmbmuyyuy"
